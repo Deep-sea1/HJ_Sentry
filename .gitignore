@@ -1,0 +1,93 @@
+# =========================
+# IDE / Editor
+# =========================
+.idea/
+.vscode/
+**/.idea/
+**/.vscode/
+
+# Claude / local assistant settings
+.claude/settings.local.json
+**/.claude/settings.local.json
+
+# =========================
+# Build directories
+# =========================
+build/
+Build/
+Debug/
+Release/
+x64/
+x86/
+
+**/build/
+**/Build/
+**/Debug/
+**/Release/
+**/x64/
+**/x86/
+
+# CMake build directories
+cmake-build-debug/
+cmake-build-release/
+cmake-build-*/
+**/cmake-build-debug/
+**/cmake-build-release/
+**/cmake-build-*/
+
+# CMake internals
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+Testing/
+**/CMakeFiles/
+**/CMakeCache.txt
+**/cmake_install.cmake
+**/compile_commands.json
+**/CTestTestfile.cmake
+**/Testing/
+
+# =========================
+# Compiler / linker outputs
+# =========================
+*.o
+*.obj
+*.d
+*.su
+*.a
+*.lib
+*.dll
+*.exe
+
+*.elf
+*.axf
+*.bin
+*.hex
+*.map
+*.lst
+
+# =========================
+# Logs / temporary files
+# =========================
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+
+JLinkLog.txt
+jlink.log
+
+# =========================
+# Python cache (if any scripts appear later)
+# =========================
+__pycache__/
+*.pyc
+
+# =========================
+# OS junk
+# =========================
+Thumbs.db
+.DS_Store
