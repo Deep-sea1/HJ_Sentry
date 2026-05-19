@@ -1,0 +1,95 @@
+//
+// Created by star on 2026/4/28.
+//
+
+#include "External_IMU.h"
+
+#include <math.h>
+#include <stdbool.h>
+
+EXTERNAL_IMU External_IMU;
+
+static IMU_UART_PACK rx_imu_pack;
+static EXTERNAL_IMU imu_data_cache;
+static uint8_t imu_data_valid = false;
+
+
+void Unpack_IMU_Data(const uint8_t *imu_data)
+{
+    int16_t yaw_raw = (int16_t)(imu_data[0] << 8 |imu_data[1]);
+    int16_t pitch_raw = (int16_t)(imu_data[2] << 8 | imu_data[3]);
+    int16_t roll_raw = (int16_t)(imu_data[4] << 8 | imu_data[5]);
+
+    float yaw_temp = (float)yaw_raw / 1000.0f;
+    float pitch_temp = (float)pitch_raw / 1000.0f;
+    float roll_temp = (float)roll_raw / 1000.0f;
+
+    if (yaw_temp > -M_PI && yaw_temp < M_PI) {
+        External_IMU.yaw = yaw_temp;
+    }
+    if (pitch_temp > -M_PI/2 && pitch_temp < M_PI/2) {
+        External_IMU.pitch = pitch_temp;
+    }
+    if (roll_temp > -M_PI && roll_temp < M_PI) {
+        External_IMU.roll = roll_temp;
+    }
+}
+
+void Unpack_quat_Data(const uint8_t *imu_data)
+{
+    int16_t q0_raw = (int16_t)(imu_data[0] << 8 | imu_data[1]);
+    int16_t q1_raw = (int16_t)(imu_data[2] << 8 | imu_data[3]);
+    int16_t q2_raw = (int16_t)(imu_data[4] << 8 | imu_data[5]);
+    int16_t q3_raw = (int16_t)(imu_data[6] << 8 | imu_data[7]);
+
+    External_IMU.q0 = (float)q0_raw / 10000.0f;
+    External_IMU.q1 = (float)q1_raw / 10000.0f;
+    External_IMU.q2 = (float)q2_raw / 10000.0f;
+    External_IMU.q3 = (float)q3_raw / 10000.0f;
+}
+
+uint8_t IMU_UART_ParseData(uint8_t *buffer, uint16_t len)
+{
+    if (!buffer || len < IMU_FRAME_SIZE) return false;
+
+    uint8_t found = false;
+    uint16_t i = 0;
+
+    while (i <= len - IMU_FRAME_SIZE) {
+        if (buffer[i] == IMU_FRAME_HEADER &&
+            buffer[i + IMU_FRAME_SIZE - 1] == IMU_FRAME_FOOTER) {
+
+            memcpy(&rx_imu_pack, &buffer[i], sizeof(IMU_UART_PACK));
+
+            imu_data_cache.yaw = rx_imu_pack.yaw;
+            imu_data_cache.pitch = rx_imu_pack.pitch;
+            imu_data_cache.roll = rx_imu_pack.roll;
+            imu_data_valid = true;
+
+            found = true;
+
+            i += IMU_FRAME_SIZE;
+            } else {
+                i++;
+            }
+    }
+
+    return found;
+}
+
+
+uint8_t IMU_UART_GetData(void)
+{
+    if (imu_data_valid)
+    {
+        External_IMU.yaw = imu_data_cache.yaw;
+        External_IMU.pitch = imu_data_cache.pitch;
+        External_IMU.roll = imu_data_cache.roll;
+
+        imu_data_valid = false;
+
+        return true;
+    }
+
+    return false;
+}
