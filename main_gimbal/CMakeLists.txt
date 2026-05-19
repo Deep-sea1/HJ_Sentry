@@ -67,20 +67,22 @@ include_directories(Core/Inc
 
         User/Common
 
-        User/Hardware
+        User/App
 
-        User/Middleware/algorithm
-        User/Middleware/controller
-        User/Middleware/devices
-        User/Middleware/support
-        User/Middleware/comunication
+        User/Algorithm/AHRS
+        User/Algorithm/ARMMath
+        User/Algorithm/Filter
+        User/Algorithm/Math
+        User/Algorithm/PID
+        User/Algorithm/Ramp
 
-        User/Module/Remote
-        User/Module/Fault_Monitor
+        User/Device/BMI088
+        User/Device/Remote
 
-        User/Protocol
-
-        User/Task
+        User/Service/CAN
+        User/Service/FaultMonitor
+        User/Service/Protocol
+        User/Service/Support
 
         USB_DEVICE/App
         USB_DEVICE/Target
@@ -95,12 +97,10 @@ file(GLOB_RECURSE SOURCES
         "Drivers/*.*"
         "User/BSP/*.*"
         "User/Common/*.*"
-        "User/Middleware/*.*"
-        "User/Module/Remote/*.*"
-        "User/Module/Fault_Monitor/*.*"
-        "User/Protocol/*.*"
-        "User/Hardware/*.*"
-        "User/Task/*.*"
+        "User/App/*.*"
+        "User/Algorithm/*.*"
+        "User/Device/*.*"
+        "User/Service/*.*"
         "USB_DEVICE/*.*"
         )
 

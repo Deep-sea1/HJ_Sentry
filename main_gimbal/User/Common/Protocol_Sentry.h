@@ -1,7 +1,7 @@
 #ifndef MAIN_GIMBAL_PROTOCOL_SENTRY_H
 #define MAIN_GIMBAL_PROTOCOL_SENTRY_H
 
-#include "struct_typedef.h"
+#include "Struct_Typedef.h"
 
 /* ================================ 帧格式宏 ================================ */
 #define HEADER_SOF 0xA5
