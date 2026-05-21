@@ -5,8 +5,8 @@
 #include "cmsis_os.h"
 #include "usbd_def.h"
 
-extern void append_CRC16_check_sum(uint8_t *pchMessage, uint32_t dwLength);
-extern void append_CRC8_check_sum(unsigned char *pchMessage, unsigned int dwLength);
+extern void append_crc16_check_sum(uint8_t *pchMessage, uint32_t dwLength);
+extern void append_crc8_check_sum(unsigned char *pchMessage, unsigned int dwLength);
 extern uint8_t CDC_Transmit_FS(uint8_t *Buf, uint16_t Len);
 extern QueueHandle_t CDC_send_queue;
 
@@ -26,7 +26,7 @@ void encode_send_data(uint16_t cmd_id, void *buf, uint16_t len)
     send_header.data_length = len;
     send_header.seq = seq++;
 
-    append_CRC8_check_sum((uint8_t *)&send_header, sizeof(frame_header_struct_t));
+    append_crc8_check_sum((uint8_t *)&send_header, sizeof(frame_header_struct_t));
     memcpy(send_buf, (uint8_t *)&send_header, sizeof(frame_header_struct_t));
     index += sizeof(frame_header_struct_t);
 
@@ -36,7 +36,7 @@ void encode_send_data(uint16_t cmd_id, void *buf, uint16_t len)
     memcpy(send_buf + index, (void *)buf, len);
     index += len;
 
-    append_CRC16_check_sum(send_buf, REF_HEADER_CRC_CMDID_LEN + len);
+    append_crc16_check_sum(send_buf, REF_HEADER_CRC_CMDID_LEN + len);
     index += sizeof(uint16_t);
 
     memcpy(send_buf + index, (void *)&msg_end, sizeof(msg_end_info_t));

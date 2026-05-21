@@ -3,7 +3,7 @@
 #include "crc8_crc16.h"
 #include "fifo.h"
 #include "cmsis_os.h"
-#include "../Service/CAN/can_bridge.h"
+#include "../Service/CAN/can_common.h"
 #include "host_protocol.h"
 
 /* ================================ 函数前置声明 ================================ */
@@ -15,14 +15,14 @@ uint16_t decode_data_solve(uint8_t *frame);
 extern CAN_HandleTypeDef hcan2;
 
 /* ================================ CAN 转发实例 ================================ */
-static CANCommInstance *nav_chassis_ctrl_can;
-static CANCommInstance *nav_mode_ctrl_can;
-static CANCommInstance *nav_posture_cmd_can;
-static CANCommInstance *nav_posture_cmd_rx;
+static can_comm_instance_t *nav_chassis_ctrl_can;
+static can_comm_instance_t *nav_mode_ctrl_can;
+static can_comm_instance_t *nav_posture_cmd_can;
+static can_comm_instance_t *nav_posture_cmd_rx;
 
 /* 目标信息 CAN 接收实例（从小云台板转发） */
-static CANCommInstance *nav_target_info_rx;
-static CANCommInstance *nav_competition_info_rx;
+static can_comm_instance_t *nav_target_info_rx;
+static can_comm_instance_t *nav_competition_info_rx;
 
 volatile sentry_posture_cmd_t current_sentry_posture_cmd = { .posture_cmd = 3 };
 volatile uint8_t sentry_posture_cmd_updated = 0;
@@ -51,42 +51,42 @@ static uint32_t last_posture_cmd_tx_tick = 0;
 #define NAV_RELIABLE_FORWARD_PERIOD_MS 20U
 
 /* 初始化 CAN 转发实例 */
-static void Nav_CAN_Init(void)
+static void nav_can_init(void)
 {
-    CANComm_Init_Config_s chassis_ctrl_config = {
+    can_init_config_t chassis_ctrl_config = {
         .can_handle = &hcan2, .tx_id = CAN_NAV_CHASSIS_CTRL,
         .rx_id = 0, .send_data_len = sizeof(auto_chassis_ctrl_t), .recv_data_len = 0
     };
-    CANComm_Init_Config_s mode_ctrl_config = {
+    can_init_config_t mode_ctrl_config = {
         .can_handle = &hcan2, .tx_id = CAN_NAV_MODE_CTRL,
         .rx_id = 0, .send_data_len = sizeof(mode_control_t), .recv_data_len = 0
     };
-    CANComm_Init_Config_s posture_cmd_config = {
+    can_init_config_t posture_cmd_config = {
         .can_handle = &hcan2, .tx_id = CAN_NAV_POSTURE_CMD,
         .rx_id = 0, .send_data_len = sizeof(sentry_posture_cmd_t), .recv_data_len = 0
     };
-    CANComm_Init_Config_s posture_cmd_rx_config = {
+    can_init_config_t posture_cmd_rx_config = {
         .can_handle = &hcan2, .rx_id = CAN_NAV_POSTURE_CMD,
         .tx_id = 0, .recv_data_len = sizeof(sentry_posture_cmd_t), .send_data_len = 0
     };
-    CANComm_Init_Config_s target_info_rx_config = {
+    can_init_config_t target_info_rx_config = {
         .can_handle = &hcan2, .rx_id = CAN_NAV_TARGET_INFO,
         .tx_id = 0, .recv_data_len = sizeof(target_info_t), .send_data_len = 0
     };
-    CANComm_Init_Config_s competition_info_rx_config = {
+    can_init_config_t competition_info_rx_config = {
         .can_handle = &hcan2, .rx_id = CAN_NAV_COMPETITION_INFO,
         .tx_id = 0, .recv_data_len = sizeof(receive_competition_info), .send_data_len = 0
     };
 
-    nav_chassis_ctrl_can = CANCommInit(&chassis_ctrl_config);
-    nav_mode_ctrl_can    = CANCommInit(&mode_ctrl_config);
-    nav_posture_cmd_can  = CANCommInit(&posture_cmd_config);
-    nav_posture_cmd_rx   = CANCommInit(&posture_cmd_rx_config);
-    nav_target_info_rx   = CANCommInit(&target_info_rx_config);
-    nav_competition_info_rx = CANCommInit(&competition_info_rx_config);
+    nav_chassis_ctrl_can = can_comm_init(&chassis_ctrl_config);
+    nav_mode_ctrl_can    = can_comm_init(&mode_ctrl_config);
+    nav_posture_cmd_can  = can_comm_init(&posture_cmd_config);
+    nav_posture_cmd_rx   = can_comm_init(&posture_cmd_rx_config);
+    nav_target_info_rx   = can_comm_init(&target_info_rx_config);
+    nav_competition_info_rx = can_comm_init(&competition_info_rx_config);
 }
 
-static void Nav_CAN_Periodic_Forward(void)
+static void nav_can_periodic_forward(void)
 {
     uint32_t now = HAL_GetTick();
 
@@ -107,7 +107,7 @@ static void Nav_CAN_Periodic_Forward(void)
 void Decode_Task(void const *arg)
 {
     usb_fifo_init();
-    Nav_CAN_Init();
+    nav_can_init();
     memset(&last_auto_chassis_ctrl, 0, sizeof(last_auto_chassis_ctrl));
     memset(&last_mode_ctrl, 0, sizeof(last_mode_ctrl));
     memset(&last_posture_cmd, 0, sizeof(last_posture_cmd));
@@ -132,7 +132,7 @@ void Decode_Task(void const *arg)
             encode_send_data(RECEIVE_COMPETITION_INFO_CMD_ID, &new_competition_info, sizeof(receive_competition_info));
         }
 
-        Nav_CAN_Periodic_Forward();
+        nav_can_periodic_forward();
 
         osDelay(1);
     }
@@ -212,7 +212,7 @@ void decode_unpack_fifo_data(void)
 
                 if (p_obj->index == REF_PROTOCOL_HEADER_SIZE)
                 {
-                    if (verify_CRC8_check_sum(p_obj->protocol_packet, REF_PROTOCOL_HEADER_SIZE))
+                    if (verify_crc8_check_sum(p_obj->protocol_packet, REF_PROTOCOL_HEADER_SIZE))
                     {
                         p_obj->unpack_step = STEP_DATA_CRC16;
                     }
@@ -237,7 +237,7 @@ void decode_unpack_fifo_data(void)
                     p_obj->unpack_step = STEP_HEADER_SOF;
                     p_obj->index = 0;
 
-                    if (verify_CRC16_check_sum(
+                    if (verify_crc16_check_sum(
                             p_obj->protocol_packet,
                             REF_HEADER_CRC_CMDID_LEN + p_obj->data_len))
                     {

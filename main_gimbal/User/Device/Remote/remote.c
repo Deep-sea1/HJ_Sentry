@@ -6,17 +6,17 @@
 #include "cmsis_os.h"
 #include "user_lib.h"
 #include "bsp_rc.h"
-#include "can_bridge.h"
+#include "can_common.h"
 //define
 #define RC_CHANNAL_ERROR_VALUE 700
 
-CANCommInstance* remote_send_ins;
+can_comm_instance_t* remote_send_ins;
 //变量
 extern UART_HandleTypeDef huart3;
 extern DMA_HandleTypeDef hdma_usart3_rx;
 rc_send_t rc_send;
-RC_ctrl_t rc_ctrl;
-CANComm_Init_Config_s remote_send_config={
+rc_ctrl_t rc_ctrl;
+can_init_config_t remote_send_config={
         .tx_id=0x003,
         .send_data_len=sizeof (rc_send),
         .can_handle=&hcan2,
@@ -34,7 +34,7 @@ int16_t last_last_rc_s[2];
  */
 
 
-static int16_t RC_abs(int16_t value);
+static int16_t rc_abs(int16_t value);
 
 /**
   * @brief          遥控器协议解析
@@ -42,32 +42,32 @@ static int16_t RC_abs(int16_t value);
   * @param[out]     rc_ctrl: 遥控器数据指
   * @retval         none
   */
-static void sbus_to_rc(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl);
+static void sbus_to_rc(volatile const uint8_t *sbus_buf, rc_ctrl_t *rc_ctrl);
 
 //在main函数中调用此函数
 void remote_control_init(void)
 {
     RC_Init(sbus_rx_buf[0], sbus_rx_buf[1], SBUS_RX_BUF_NUM);
-    remote_send_ins = CANCommInit(&remote_send_config);
+    remote_send_ins = can_comm_init(&remote_send_config);
 }
 
 
-uint8_t RC_data_is_error(void)
+uint8_t rc_data_is_error(void)
 {
     //使用了go to语句 方便出错统一处理遥控器变量数据归零
-    if (RC_abs(rc_ctrl.rc.ch[0]) > RC_CHANNAL_ERROR_VALUE)
+    if (rc_abs(rc_ctrl.rc.ch[0]) > RC_CHANNAL_ERROR_VALUE)
     {
         goto error;
     }
-    if (RC_abs(rc_ctrl.rc.ch[1]) > RC_CHANNAL_ERROR_VALUE)
+    if (rc_abs(rc_ctrl.rc.ch[1]) > RC_CHANNAL_ERROR_VALUE)
     {
         goto error;
     }
-    if (RC_abs(rc_ctrl.rc.ch[2]) > RC_CHANNAL_ERROR_VALUE)
+    if (rc_abs(rc_ctrl.rc.ch[2]) > RC_CHANNAL_ERROR_VALUE)
     {
         goto error;
     }
-    if (RC_abs(rc_ctrl.rc.ch[3]) > RC_CHANNAL_ERROR_VALUE)
+    if (rc_abs(rc_ctrl.rc.ch[3]) > RC_CHANNAL_ERROR_VALUE)
     {
         goto error;
     }
@@ -187,7 +187,7 @@ void USART3_IRQHandler(void)
 }
 
 //取正函数
-static int16_t RC_abs(int16_t value)
+static int16_t rc_abs(int16_t value)
 {
     if (value > 0)
     {
@@ -205,10 +205,8 @@ static int16_t RC_abs(int16_t value)
   * @param[out]     rc_ctrl: 遥控器数据指
   * @retval         none
   */
-static void sbus_to_rc(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl)
+static void sbus_to_rc(volatile const uint8_t *sbus_buf, rc_ctrl_t *rc_ctrl)
 {
-    static char rc_temp_L_s[2] = {'0','0'};  //遥控器拨杆数值缓冲区，用于防止C板接收发癫,'0'为空
-    static char rc_temp_R_s[2] = {'0','0'};
 
     if (sbus_buf == NULL || rc_ctrl == NULL)
     {
@@ -220,25 +218,6 @@ static void sbus_to_rc(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl)
     rc_ctrl->rc.ch[2] = ((sbus_buf[2] >> 6) | (sbus_buf[3] << 2) |          //!< Channel 2
                          (sbus_buf[4] << 10)) &0x07ff;
     rc_ctrl->rc.ch[3] = ((sbus_buf[4] >> 1) | (sbus_buf[5] << 7)) & 0x07ff; //!< Channel 3
-
-//    //START
-//    //遥控器拨杆错误检测，若缓冲区连续两次的值相同则OK，不一样则清除缓冲区上一次的值
-//    rc_temp_L_s[1] = rc_temp_L_s[0];
-//    rc_temp_L_s[0] = ((sbus_buf[5] >> 4) & 0x0003);
-//    if((rc_temp_L_s[0] == rc_temp_L_s[1]) && rc_temp_L_s[1] != '0') {
-//        rc_ctrl->rc.s[0] = rc_temp_L_s[1];
-//    }else{
-//        rc_temp_L_s[1] = '0';
-//    }
-//
-//    rc_temp_R_s[1] = rc_temp_R_s[0];
-//    rc_temp_R_s[0] = ((sbus_buf[5] >> 4) & 0x000C) >> 2;
-//    if((rc_temp_R_s[0] == rc_temp_R_s[1]) && rc_temp_R_s[1] != '0') {
-//        rc_ctrl->rc.s[1] = rc_temp_R_s[1];
-//    }else{
-//        rc_temp_R_s[1] = '0';
-//    }
-//    //END
 
     rc_ctrl->rc.s[0] = ((sbus_buf[5] >> 4) & 0x0003);                       //!< Switch left
     rc_ctrl->rc.s[1] = ((sbus_buf[5] >> 4) & 0x000C) >> 2;                  //!< Switch right
@@ -269,7 +248,6 @@ static void sbus_to_rc(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl)
     }
     memcpy(&rc_send,&rc_ctrl->rc,sizeof(rc_send));
     CANCommSend(remote_send_ins,(uint8_t *)&rc_send);
-//    SEGGER_RTT_printf(0,"%d ,",rc_ctrl->rc.s[0]);
 }
 
 

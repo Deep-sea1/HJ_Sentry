@@ -2,7 +2,7 @@
 #define _ATTI_H_
 
 #include "../Common/struct_typedef.h"
-#include "../Service/CAN/can_bridge.h"
+#include "../Service/CAN/can_common.h"
 
 /* ================================ 宏定义 ================================ */
 /* SPI DMA 传输长度 */

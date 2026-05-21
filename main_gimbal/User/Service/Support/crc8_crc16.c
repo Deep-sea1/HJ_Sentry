@@ -89,7 +89,7 @@ const uint16_t wCRC_table[256] =
   * @param[in]      ucCRC8:��ʼCRC8
   * @retval         �������CRC8
   */
-uint8_t get_CRC8_check_sum(unsigned char *pch_message,unsigned int dw_length,unsigned char ucCRC8)
+uint8_t get_crc8_check_sum(unsigned char *pch_message,unsigned int dw_length,unsigned char ucCRC8)
 {
     unsigned char uc_index;
     while (dw_length--)
@@ -113,14 +113,14 @@ uint8_t get_CRC8_check_sum(unsigned char *pch_message,unsigned int dw_length,uns
   * @param[in]      dw_length: ���ݺ�У��ĳ���
   * @retval         ����߼�
   */
-uint32_t verify_CRC8_check_sum(unsigned char *pch_message, unsigned int dw_length)
+uint32_t verify_crc8_check_sum(unsigned char *pch_message, unsigned int dw_length)
 {
     unsigned char ucExpected = 0;
     if ((pch_message == 0) || (dw_length <= 2))
     {
         return 0;
     }
-    ucExpected = get_CRC8_check_sum (pch_message, dw_length - 1, CRC8_INIT);
+    ucExpected = get_crc8_check_sum (pch_message, dw_length - 1, CRC8_INIT);
     return ( ucExpected == pch_message[dw_length - 1] );
 }
 
@@ -137,14 +137,14 @@ uint32_t verify_CRC8_check_sum(unsigned char *pch_message, unsigned int dw_lengt
   * @param[in]      dw_length: ���ݺ�У��ĳ���
   * @retval         none
   */
-void append_CRC8_check_sum(unsigned char *pch_message, unsigned int dw_length)
+void append_crc8_check_sum(unsigned char *pch_message, unsigned int dw_length)
 {
     unsigned char ucCRC = 0;
     if ((pch_message == 0) || (dw_length <= 2))
     {
         return;
     }
-    ucCRC = get_CRC8_check_sum((unsigned char *)pch_message, dw_length - 1, CRC8_INIT);
+    ucCRC = get_crc8_check_sum((unsigned char *)pch_message, dw_length - 1, CRC8_INIT);
     pch_message[dw_length - 1] = ucCRC;
 }
 
@@ -163,7 +163,7 @@ void append_CRC8_check_sum(unsigned char *pch_message, unsigned int dw_length)
   * @param[in]      wCRC:��ʼCRC16
   * @retval         �������CRC16
   */
-uint16_t get_CRC16_check_sum(uint8_t *pch_message,uint32_t dw_length,uint16_t wCRC)
+uint16_t get_crc16_check_sum(uint8_t *pch_message,uint32_t dw_length,uint16_t wCRC)
 {
     uint8_t chData;
     if (pch_message == NULL)
@@ -191,14 +191,14 @@ uint16_t get_CRC16_check_sum(uint8_t *pch_message,uint32_t dw_length,uint16_t wC
   * @param[in]      dw_length: ���ݺ�У��ĳ���
   * @retval         ����߼�
   */
-uint32_t verify_CRC16_check_sum(uint8_t *pchMessage, uint32_t dwLength)
+uint32_t verify_crc16_check_sum(uint8_t *pchMessage, uint32_t dwLength)
 {
     uint16_t wExpected = 0;
     if ((pchMessage == NULL) || (dwLength <= 2))
     {
         return 0;
     }
-    wExpected = get_CRC16_check_sum(pchMessage, dwLength - 2, CRC16_INIT);
+    wExpected = get_crc16_check_sum(pchMessage, dwLength - 2, CRC16_INIT);
     return ((wExpected & 0xff) == pchMessage[dwLength - 2] && ((wExpected >> 8) & 0xff) == pchMessage[dwLength - 1]);
 }
 
@@ -215,14 +215,14 @@ uint32_t verify_CRC16_check_sum(uint8_t *pchMessage, uint32_t dwLength)
   * @param[in]      dw_length: ���ݺ�У��ĳ���
   * @retval         none
   */
-void append_CRC16_check_sum(uint8_t * pchMessage,uint32_t dwLength)
+void append_crc16_check_sum(uint8_t * pchMessage,uint32_t dwLength)
 {
     uint16_t wCRC = 0;
     if ((pchMessage == NULL) || (dwLength <= 2))
     {
         return;
     }
-    wCRC = get_CRC16_check_sum ( (uint8_t *)pchMessage, dwLength-2, CRC16_INIT );
+    wCRC = get_crc16_check_sum ( (uint8_t *)pchMessage, dwLength-2, CRC16_INIT );
     pchMessage[dwLength-2] = (uint8_t)(wCRC & 0x00ff);
     pchMessage[dwLength-1] = (uint8_t)((wCRC >> 8)& 0x00ff);
 }

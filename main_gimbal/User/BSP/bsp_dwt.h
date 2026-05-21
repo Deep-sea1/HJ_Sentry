@@ -13,14 +13,14 @@ typedef struct
     uint32_t s;
     uint16_t ms;
     uint16_t us;
-}DWT_Time_t;
+}dwt_time_t;
 
 /**
  * @brief 初始化DWT,传入参数为CPU频率,单位MHz
  *
- * @param CPU_Freq_mHz c板为168MHz,A板为180MHz
+ * @param cpu_freq_mhz c板为168MHz,A板为180MHz
  */
-void DWT_Init(uint32_t CPU_Freq_mHz);
+void dwt_init(uint32_t cpu_freq_mhz);
 
 /**
  * @brief 获取两次调用之间的时间间隔,单位为秒/s
@@ -28,7 +28,7 @@ void DWT_Init(uint32_t CPU_Freq_mHz);
  * @param cnt_last 上一次调用的时间戳
  * @return float 时间间隔,单位为秒/s
  */
-float DWT_GetDeltaT(uint32_t *cnt_last);
+float dwt_get_delta_t(uint32_t *cnt_last);
 
 /**
  * @brief 获取两次调用之间的时间间隔,单位为秒/s,高精度
@@ -43,21 +43,21 @@ double DWT_GetDeltaT64(uint32_t *cnt_last);
  *
  * @return float 时间轴
  */
-float DWT_GetTimeline_s(void);
+float dwt_get_timeline_s(void);
 
 /**
  * @brief 获取当前时间,单位为毫秒/ms,即初始化后的时间
  *
  * @return float
  */
-float DWT_GetTimeline_ms(void);
+float dwt_get_timeline_ms(void);
 
 /**
  * @brief 获取当前时间,单位为微秒/us,即初始化后的时间
  *
  * @return uint64_t
  */
-uint64_t DWT_GetTimeline_us(void);
+uint64_t dwt_get_timeline_us(void);
 
 /**
  * @brief DWT延时函数,单位为秒/s
@@ -66,12 +66,12 @@ uint64_t DWT_GetTimeline_us(void);
  *
  * @param Delay 延时时间,单位为秒/s
  */
-void DWT_Delay(float Delay);
+void dwt_delay(float Delay);
 
 /**
  * @brief DWT更新时间轴函数,会被三个timeline函数调用
  * @attention 如果长时间不调用timeline函数,则需要手动调用该函数更新时间轴,否则CYCCNT溢出后定时和时间轴不准确
  */
-void DWT_SysTimeUpdate(void);
+void dwt_sys_time_update(void);
 
 #endif //INC_24ROBOT_BSP_DWT_H

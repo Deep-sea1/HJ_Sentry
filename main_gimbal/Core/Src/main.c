@@ -124,7 +124,7 @@ int main(void)
 
     cali_param_init();
     remote_control_init();
-    DWT_Init(168);
+    dwt_init(168);
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in cmsis_os2.c) */

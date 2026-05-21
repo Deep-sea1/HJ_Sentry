@@ -6,7 +6,7 @@
 #include "remote.h"
 #include "bsp_rc.h"
 
-System_Fault_Record_t g_fault_record = {0};
+system_fault_record_t g_fault_record = {0};
 
 void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *hcan)
 {

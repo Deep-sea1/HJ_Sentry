@@ -11,19 +11,16 @@
 #define OFFLINE 0
 
 typedef struct {
-//    uint8_t enable;
     uint32_t last_online_time;
-//    uint32_t current_time;
     uint8_t status;
     uint32_t offline_threshold;
     uint8_t warning_level;
-//    void (*offline_handle)(void*);
 }__packed detect_device_t;
 
 typedef enum {
     DETECT_IMU = 0,
     DETECT_DEVICE_LIST_LEN,
-}Detect_Device_e;
+}detect_device_e;
 
 typedef enum
 {
@@ -35,7 +32,7 @@ typedef enum
     Purple = 0xFF8000FF,
     Orange = 0xFFFF8000,
     Red    = 0xFFFF0000
-}LED_Color_e;
+}led_color_e;
 
 extern detect_device_t detect_list[DETECT_DEVICE_LIST_LEN];
 extern void Detect_Task(void const*pvParameters);

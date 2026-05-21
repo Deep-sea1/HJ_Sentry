@@ -6,7 +6,7 @@
 #define REMOTE_CUBE_SENTRY_CAN_HARDWARES_H
 
 #include "struct_typedef.h"
-#include "can_bridge.h"
+#include "can_common.h"
 #define MAX_CAN_COMM_COUNT 10 // 注意均衡负载,一条总线上不要挂载过多的外设
 
 typedef struct
@@ -17,5 +17,5 @@ typedef struct
 
 
 extern void can_filter_init(void);
-void register_can_comm_instance(CANCommInstance *ins);
+void register_can_comm_instance(can_comm_instance_t *ins);
 #endif //REMOTE_CUBE_SENTRY_CAN_HARDWARES_H

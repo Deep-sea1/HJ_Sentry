@@ -2,7 +2,7 @@
 // Created by HuangShukun on 2024/3/2.
 //
 
-#include "can_bridge.h"
+#include "can_common.h"
 #include "memory.h"
 #include "stdlib.h"
 #include "crc8_crc16.h"
@@ -12,7 +12,7 @@
  *
  * @param ins 需要重置的实例
  */
-static void CANCommResetRx(CANCommInstance *ins)
+static void can_comm_reset_rx(can_comm_instance_t *ins)
 {
     // 当前已经收到的buffer清零
     memset(ins->raw_recvbuf, 0, ins->cur_recv_len);
@@ -25,7 +25,7 @@ static void CANCommResetRx(CANCommInstance *ins)
  *
  * @param _instance
  */
-void CANCommRxCallback(CANCommInstance *_instance)
+void can_comm_rx_callback(can_comm_instance_t *_instance)
 {
     /* 当前接收状态判断 */
     if (_instance->rx_buff[0] == CAN_COMM_HEADER && _instance->recv_state == 0) // 之前尚未开始接收且此次包里第一个位置是帧头
@@ -43,7 +43,7 @@ void CANCommRxCallback(CANCommInstance *_instance)
         // 如果已经接收到的长度加上当前一包的长度大于总buf len,说明接收错误
         if (_instance->cur_recv_len + _instance->rx_len > _instance->recv_buf_len)
         {
-            CANCommResetRx(_instance);
+            can_comm_reset_rx(_instance);
             return; // 重置状态然后返回
         }
 
@@ -57,25 +57,25 @@ void CANCommRxCallback(CANCommInstance *_instance)
             // 如果buff里本tail的位置等于CAN_COMM_TAIL
             if (_instance->raw_recvbuf[_instance->recv_buf_len - 1] == CAN_COMM_TAIL)
             { // 通过校验,复制数据到unpack_data中
-                if (_instance->raw_recvbuf[_instance->recv_buf_len - 2] ==  get_CRC8_check_sum(_instance->raw_recvbuf + 2, _instance->recv_data_len, 0xff))
+                if (_instance->raw_recvbuf[_instance->recv_buf_len - 2] ==  get_crc8_check_sum(_instance->raw_recvbuf + 2, _instance->recv_data_len, 0xff))
                 { // 数据量大的话考虑使用DMA
                     memcpy(_instance->unpacked_recv_data, _instance->raw_recvbuf + 2, _instance->recv_data_len);
                     _instance->update_flag = 1;           // 数据更新flag置为1
                     //@todo: 这里可以加看门狗
                 }
             }
-            CANCommResetRx(_instance);
+            can_comm_reset_rx(_instance);
             return; // 重置状态然后返回
         }
     }
 }
 
-uint8_t CANTransmit(CANCommInstance *_instance, float timeout)
+uint8_t can_comm_transmit(can_comm_instance_t *_instance, float timeout)
 {
-    float dwt_start = DWT_GetTimeline_ms();
+    float dwt_start = dwt_get_timeline_ms();
     while (HAL_CAN_GetTxMailboxesFreeLevel(_instance->can_handle) == 0) // 等待邮箱空闲
     {
-        if (DWT_GetTimeline_ms() - dwt_start > timeout) // 超时
+        if (dwt_get_timeline_ms() - dwt_start > timeout) // 超时
         {
             return 0;
         }
@@ -88,7 +88,7 @@ uint8_t CANTransmit(CANCommInstance *_instance, float timeout)
 
 
 }
-void CANSetDLC(CANCommInstance *_instance, uint8_t length)
+void can_set_dlc(can_comm_instance_t *_instance, uint8_t length)
 {
     // 发送长度错误!检查调用参数是否出错,或出现野指针/越界访问
     if (length > 8 || length == 0) // 安全检查
@@ -96,35 +96,35 @@ void CANSetDLC(CANCommInstance *_instance, uint8_t length)
             ;
     _instance->txconf.DLC = length;
 }
-void CANCommSend(CANCommInstance *instance, uint8_t *data)
+void CANCommSend(can_comm_instance_t *instance, uint8_t *data)
 {
     uint8_t crc8;
     uint8_t send_len;
     // 将data copy到raw_sendbuf中,计算crc8
     memcpy(instance->raw_sendbuf + 2, data, instance->send_data_len);
 
-    crc8 = get_CRC8_check_sum(data, instance->send_data_len, 0xff);
+    crc8 = get_crc8_check_sum(data, instance->send_data_len, 0xff);
     instance->raw_sendbuf[2 + instance->send_data_len] = crc8;
 
     // CAN单次发送最大为8字节,如果超过8字节,需要分包发送
     for (size_t i = 0; i < instance->send_buf_len; i += 8)
     { // 如果是最后一包,send len将会小于8,要修改CAN的txconf中的DLC位
         send_len = instance->send_buf_len - i >= 8 ? 8 : instance->send_buf_len - i;
-        CANSetDLC(instance, send_len);
+        can_set_dlc(instance, send_len);
         memcpy(instance->tx_buff, instance->raw_sendbuf + i, send_len);
-        CANTransmit(instance, 1);
+        can_comm_transmit(instance, 1);
     }
 }
-void *CANCommGet(CANCommInstance *instance)
+void *CANCommGet(can_comm_instance_t *instance)
 {
     instance->update_flag = 0; // 读取后将更新flag置为0
     return instance->unpacked_recv_data;
 }
 
-CANCommInstance *CANCommInit(CANComm_Init_Config_s *comm_config)
+can_comm_instance_t *can_comm_init(can_init_config_t *comm_config)
 {
-    CANCommInstance *ins = (CANCommInstance *)malloc(sizeof(CANCommInstance));
-    memset(ins, 0, sizeof(CANCommInstance));
+    can_comm_instance_t *ins = (can_comm_instance_t *)malloc(sizeof(can_comm_instance_t));
+    memset(ins, 0, sizeof(can_comm_instance_t));
 
     ins->recv_data_len = comm_config->recv_data_len;
     ins->recv_buf_len = comm_config->recv_data_len + CAN_COMM_OFFSET_BYTES; // head + datalen + crc8 + tail

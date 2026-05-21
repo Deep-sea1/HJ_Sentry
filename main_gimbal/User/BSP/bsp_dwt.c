@@ -3,27 +3,28 @@
 //
 
 #include "bsp_dwt.h"
-static DWT_Time_t SysTime;
-static uint32_t CPU_FREQ_Hz, CPU_FREQ_Hz_ms, CPU_FREQ_Hz_us;
-static uint32_t CYCCNT_RountCount;
-static uint32_t CYCCNT_LAST;
-static uint64_t CYCCNT64;
-static void DWT_CNT_Update(void)
+static dwt_time_t sys_time;
+static uint32_t cpu_freq_hz, cpu_freq_hz_ms, cpu_freq_hz_us;
+static uint32_t cyccnt_round_cnt;
+static uint32_t cyccnt_last;
+static uint64_t cyccnt64;
+
+static void dwt_cnt_update(void)
 {
     static volatile uint8_t bit_locker = 0;
     if (!bit_locker)
     {
         bit_locker = 1;  //锁住
         volatile uint32_t cnt_now = DWT->CYCCNT;
-        if (cnt_now < CYCCNT_LAST)  //说明计数器溢出
-            CYCCNT_RountCount++;   //周期++
+        if (cnt_now < cyccnt_last)  //说明计数器溢出
+            cyccnt_round_cnt++;   //周期++
 
-        CYCCNT_LAST = DWT->CYCCNT;
+        cyccnt_last = DWT->CYCCNT;
         bit_locker = 0;
     }
 }
 
-void DWT_Init(uint32_t CPU_Freq_mHz)
+void dwt_init(uint32_t cpu_freq_mhz)
 {
     /* 使能DWT外设 */
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
@@ -34,73 +35,72 @@ void DWT_Init(uint32_t CPU_Freq_mHz)
     /* 使能Cortex-M DWT CYCCNT寄存器 */
     DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
 
-    CPU_FREQ_Hz = CPU_Freq_mHz * 1000000;
-    CPU_FREQ_Hz_ms = CPU_FREQ_Hz / 1000;
-    CPU_FREQ_Hz_us = CPU_FREQ_Hz / 1000000;
-    CYCCNT_RountCount = 0;
+    cpu_freq_hz = cpu_freq_mhz * 1000000;
+    cpu_freq_hz_ms = cpu_freq_hz / 1000;
+    cpu_freq_hz_us = cpu_freq_hz / 1000000;
+    cyccnt_round_cnt = 0;
 
-    DWT_CNT_Update();
+    dwt_cnt_update();
 }
 
-float DWT_GetDeltaT(uint32_t *cnt_last)
+float dwt_get_delta_t(uint32_t *cnt_last)
 {
     volatile uint32_t cnt_now = DWT->CYCCNT;
-    float dt = ((uint32_t)(cnt_now - *cnt_last)) / ((float)(CPU_FREQ_Hz));
+    float dt = ((uint32_t)(cnt_now - *cnt_last)) / ((float)(cpu_freq_hz));
     *cnt_last = cnt_now;
 
-    DWT_CNT_Update();
+    dwt_cnt_update();
 
     return dt;
 }
 
-void DWT_SysTimeUpdate(void)
+void dwt_sys_time_update(void)
 {
     volatile uint32_t cnt_now = DWT->CYCCNT;
-    static uint64_t CNT_TEMP1, CNT_TEMP2, CNT_TEMP3;
+    static uint64_t cnt_temp1, cnt_temp2, cnt_temp3;
 
-    DWT_CNT_Update();
+    dwt_cnt_update();
 
-    CYCCNT64 = (uint64_t)CYCCNT_RountCount * (uint64_t)UINT32_MAX + (uint64_t)cnt_now;
-    CNT_TEMP1 = CYCCNT64 / CPU_FREQ_Hz;
-    CNT_TEMP2 = CYCCNT64 - CNT_TEMP1 * CPU_FREQ_Hz;
-    SysTime.s = CNT_TEMP1;
-    SysTime.ms = CNT_TEMP2 / CPU_FREQ_Hz_ms;
-    CNT_TEMP3 = CNT_TEMP2 - SysTime.ms * CPU_FREQ_Hz_ms;
-    SysTime.us = CNT_TEMP3 / CPU_FREQ_Hz_us;
+    cyccnt64 = (uint64_t)cyccnt_round_cnt * (uint64_t)UINT32_MAX + (uint64_t)cnt_now;
+    cnt_temp1 = cyccnt64 / cpu_freq_hz;
+    cnt_temp2 = cyccnt64 - cnt_temp1 * cpu_freq_hz;
+    sys_time.s = cnt_temp1;
+    sys_time.ms = cnt_temp2 / cpu_freq_hz_ms;
+    cnt_temp3 = cnt_temp2 - sys_time.ms * cpu_freq_hz_ms;
+    sys_time.us = cnt_temp3 / cpu_freq_hz_us;
 }
 
-float DWT_GetTimeline_s(void)
+float dwt_get_timeline_s(void)
 {
-    DWT_SysTimeUpdate();
+    dwt_sys_time_update();
 
-    float DWT_Timelinef32 = SysTime.s + SysTime.ms * 0.001f + SysTime.us * 0.000001f;
+    float dwt_timeline_f32 = sys_time.s + sys_time.ms * 0.001f + sys_time.us * 0.000001f;
 
-    return DWT_Timelinef32;
+    return dwt_timeline_f32;
 }
 
-float DWT_GetTimeline_ms(void)
+float dwt_get_timeline_ms(void)
 {
-    DWT_SysTimeUpdate();
+    dwt_sys_time_update();
 
-    float DWT_Timelinef32 = SysTime.s * 1000 + SysTime.ms + SysTime.us * 0.001f;
+    float dwt_timeline_f32 = sys_time.s * 1000 + sys_time.ms + sys_time.us * 0.001f;
 
-    return DWT_Timelinef32;
+    return dwt_timeline_f32;
 }
 
-uint64_t DWT_GetTimeline_us(void)
+uint64_t dwt_get_timeline_us(void)
 {
-    DWT_SysTimeUpdate();
+    dwt_sys_time_update();
 
-    uint64_t DWT_Timelinef32 = SysTime.s * 1000000 + SysTime.ms * 1000 + SysTime.us;
+    uint64_t dwt_timeline_f32 = sys_time.s * 1000000 + sys_time.ms * 1000 + sys_time.us;
 
-    return DWT_Timelinef32;
+    return dwt_timeline_f32;
 }
 
-void DWT_Delay(float Delay)
+void dwt_delay(float Delay)
 {
     uint32_t tickstart = DWT->CYCCNT;
     float wait = Delay;
 
-    while ((DWT->CYCCNT - tickstart) < wait * (float)CPU_FREQ_Hz)
-        ;
+    while ((DWT->CYCCNT - tickstart) < wait * (float)cpu_freq_hz);
 }

@@ -8,12 +8,12 @@
 #include "queue.h"
 #include "bsp_can.h"
 #include "string.h"
-#include "can_bridge.h"
+#include "can_common.h"
 extern CAN_HandleTypeDef hcan1;
 extern CAN_HandleTypeDef hcan2;
-CANCommInstance *register_can_comm[MAX_CAN_COMM_COUNT]={NULL};
+can_comm_instance_t *register_can_comm[MAX_CAN_COMM_COUNT]={NULL};
 static uint8_t idx = 0;
-void register_can_comm_instance(CANCommInstance *ins)
+void register_can_comm_instance(can_comm_instance_t *ins)
 {
     for (int i = 0; i < MAX_CAN_COMM_COUNT; i++)
     {
@@ -73,7 +73,7 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef *hcan)
                 {
                     register_can_comm[i]->rx_len = can_msg.rx_header.DLC; // 保存接收到的数据长度
                     memcpy(register_can_comm[i]->rx_buff,can_msg.rx_date,can_msg.rx_header.DLC); // 消息拷贝到对应实例的缓存中
-                    CANCommRxCallback(register_can_comm[i]);  // 触发回调进行数据解析和处理
+                    can_comm_rx_callback(register_can_comm[i]);  // 触发回调进行数据解析和处理
                 }
             }
         }

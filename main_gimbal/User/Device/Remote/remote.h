@@ -67,14 +67,14 @@ typedef  struct
         uint16_t v;
     } key;
 
-}__packed RC_ctrl_t;
+}__packed rc_ctrl_t;
 
 
 typedef struct {
     uint32_t last_online_time;
     uint8_t status;
     uint32_t offline_threshold;
-}__packed RC_status_t;
+}__packed rc_status_t;
 
 /* ----------------------- Internal Data ----------------------------------- */
 typedef struct {
@@ -83,13 +83,13 @@ typedef struct {
     char last_s[2];
     int16_t last_ch[5];
 }__packed rc_send_t;
-extern RC_ctrl_t rc_ctrl;
-extern RC_status_t RC_status;
+extern rc_ctrl_t rc_ctrl;
+extern rc_status_t RC_status;
 
 
 extern void remote_control_init(void);
 //extern const RC_ctrl_t *get_remote_control_point(void);
-extern uint8_t RC_data_is_error(void);
+extern uint8_t rc_data_is_error(void);
 extern void slove_RC_lost(void);
 extern void slove_data_error(void);
 extern void sbus_to_usart1(uint8_t *sbus);

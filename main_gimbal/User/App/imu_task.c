@@ -23,12 +23,12 @@ static void imu_temp_control(fp32 temp);
 static void imu_cmd_spi_dma(void);
 
 static void imu_init_sensor(void);
-static CANCommInstance *imu_init_runtime(void);
+static can_comm_instance_t *imu_init_runtime(void);
 static void imu_wait_for_update(void);
 static void imu_handle_dma_result(void);
 static void imu_update_accel_filter(void);
 static void imu_update_attitude(void);
-static void imu_publish_state(CANCommInstance *ins_can);
+static void imu_publish_state(can_comm_instance_t *ins_can);
 
 /* ================================ 外部变量 ================================ */
 extern SPI_HandleTypeDef hspi1;
@@ -78,28 +78,12 @@ static fp32 INS_mag[3] = {0.0f, 0.0f, 0.0f};
 fp32 INS_quat[4] = {0.0f, 0.0f, 0.0f, 0.0f};
 fp32 INS_angle[3] = {0.0f, 0.0f, 0.0f};
 
-CANComm_Init_Config_s INS_CAN_config = {
+can_init_config_t INS_CAN_config = {
     .can_handle = &hcan2,
     .tx_id = 0x001,
     .send_data_len = sizeof(float),
     .recv_data_len = sizeof(float),
 };
-
-/* IMU 主任务：完成传感器初始化、姿态解算与在线更新 */
-void IMU_Task(void const *pvParameters)
-{
-    osDelay(INS_TASK_INIT_TIME);
-    imu_init_sensor();
-    CANCommInstance *ins_can = imu_init_runtime();
-
-    while (1)
-    {
-        imu_wait_for_update();
-        imu_handle_dma_result();
-        imu_update_attitude();
-        imu_publish_state(ins_can);
-    }
-}
 
 static void imu_init_sensor(void)
 {
@@ -110,10 +94,10 @@ static void imu_init_sensor(void)
     }
 }
 
-static CANCommInstance *imu_init_runtime(void)
+static can_comm_instance_t *imu_init_runtime(void)
 {
     /* 初始化 IMU 数据发送使用的 CAN 实例 */
-    CANCommInstance *temp_can = CANCommInit(&INS_CAN_config);
+    can_comm_instance_t *temp_can = can_comm_init(&INS_CAN_config);
 
     /* 读取首帧原始数据并完成一次初始校准 */
     BMI088_read(bmi088_real_data.gyro, bmi088_real_data.accel, &bmi088_real_data.temp);
@@ -219,7 +203,7 @@ static void imu_update_attitude(void)
     get_angle(INS_quat, &INS_angle[0], &INS_angle[1], &INS_angle[2]);
 }
 
-static void imu_publish_state(CANCommInstance *INS_CAN)
+static void imu_publish_state(can_comm_instance_t *INS_CAN)
 {
     CANCommSend(INS_CAN, (uint8_t *)&(INS_angle[0]));
     /* 喂入 IMU 在线检测 */
@@ -490,5 +474,21 @@ void DMA2_Stream2_IRQHandler(void)
             gyro_update_flag |= (1 << IMU_NOTIFY_SHFITS);
             __HAL_GPIO_EXTI_GENERATE_SWIT(GPIO_PIN_0);
         }
+    }
+}
+
+/* IMU 主任务：完成传感器初始化、姿态解算与在线更新 */
+void IMU_Task(void const *pvParameters)
+{
+    osDelay(INS_TASK_INIT_TIME);
+    imu_init_sensor();
+    can_comm_instance_t *ins_can = imu_init_runtime();
+
+    while (1)
+    {
+        imu_wait_for_update();
+        imu_handle_dma_result();
+        imu_update_attitude();
+        imu_publish_state(ins_can);
     }
 }

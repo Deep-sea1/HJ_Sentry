@@ -15,8 +15,8 @@ typedef struct {
     uint32_t is_hardfaulted;
     uint32_t crash_pc;
     uint32_t crash_lr;
-} System_Fault_Record_t;
+} system_fault_record_t;
 
-extern System_Fault_Record_t g_fault_record;
+extern system_fault_record_t g_fault_record;
 
 #endif

@@ -38,7 +38,7 @@ typedef struct
     uint8_t cur_recv_len; // 当前已经接收到的数据长度(包括帧头帧尾datalen和校验和)
     uint8_t update_flag;  // 数据更新标志位,当接收到新数据时,会将此标志位置1,调用CANCommGet()后会将此标志位置0
 
-} CANCommInstance;
+} can_comm_instance_t;
 #pragma pack()
 typedef struct
 {
@@ -47,33 +47,32 @@ typedef struct
     uint32_t rx_id;                             // 接收id
     uint8_t send_data_len;        // 发送数据长度
     uint8_t recv_data_len;        // 接收数据长度
-
-} CANComm_Init_Config_s;
+} can_init_config_t;
 /**
  * @brief 初始化CANComm
  *
  * @param config CANComm初始化结构体
  * @return CANCommInstance*
  */
-CANCommInstance *CANCommInit(CANComm_Init_Config_s *comm_config);
+can_comm_instance_t *can_comm_init(can_init_config_t *comm_config);
 /**
  * @brief cancomm的接收回调函数
  *
  * @param _instance
  */
-void CANCommRxCallback(CANCommInstance *_instance);
+void can_comm_rx_callback(can_comm_instance_t *_instance);
 /**
  * @brief 通过CANComm发送数据
  *
  * @param instance cancomm实例
  * @param data 注意此地址的有效数据长度需要和初始化时传入的datalen相同
  */
-void CANCommSend(CANCommInstance *instance, uint8_t *data);
+void CANCommSend(can_comm_instance_t *instance, uint8_t *data);
 /**
  * @brief 通过CANComm获取数据
  *
  * @param instance cancomm实例
  * @return void* 返回数据指针
  */
-void *CANCommGet(CANCommInstance *instance);
+void *CANCommGet(can_comm_instance_t *instance);
 #endif //REMOTE_CUBE_SENTRY_CAN_COMMON_H
