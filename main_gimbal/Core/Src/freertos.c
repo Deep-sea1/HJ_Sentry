@@ -26,7 +26,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "queue.h"
-#include "CAN_Dispatch.h"
+#include "can_dispatch.h"
 #include "bsp_can.h"
 /* USER CODE END Includes */
 

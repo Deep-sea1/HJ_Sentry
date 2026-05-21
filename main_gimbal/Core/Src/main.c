@@ -32,12 +32,12 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "CAN_Dispatch.h"
+#include "can_dispatch.h"
 #include "bsp_delay.h"
-#include "BSP_USART.h"
-#include "BSP_DWT.h"
-#include "Calibrate_Task.h"
-#include "Remote.h"
+#include "bsp_usart.h"
+#include "bsp_dwt.h"
+#include "calibrate_task.h"
+#include "remote.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
