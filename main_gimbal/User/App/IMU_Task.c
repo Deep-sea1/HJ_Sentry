@@ -83,7 +83,7 @@ CANComm_Init_Config_s INS_CAN_config = {
 };
 
 /* IMU 主任务：完成传感器初始化、姿态解算与在线更新 */
-void IMU_task(void const *pvParameters)
+void IMU_Task(void const *pvParameters)
 {
     /* 等待系统初始化完成后再启动 IMU 任务 */
     osDelay(INS_TASK_INIT_TIME);

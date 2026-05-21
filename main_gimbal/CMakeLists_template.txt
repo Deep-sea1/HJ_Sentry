@@ -72,7 +72,6 @@ include_directories(Core/Inc
         User/Algorithm/AHRS
         User/Algorithm/ARMMath
         User/Algorithm/Filter
-        User/Algorithm/Math
         User/Algorithm/PID
         User/Algorithm/Ramp
 

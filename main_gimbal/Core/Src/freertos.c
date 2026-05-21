@@ -63,7 +63,7 @@ osThreadId DecodeTaskHandle;
 
 void StartDefaultTask(void const * argument);
 void Calibrate_Task(void const * argument);
-void IMU_task(void const * argument);
+void IMU_Task(void const * argument);
 void Detect_task(void const * argument);
 void USB_Task(void const * argument);
 void Decode_Task(void const * argument);
@@ -139,7 +139,7 @@ void MX_FREERTOS_Init(void) {
   CalibrateTaskHandle = osThreadCreate(osThread(CalibrateTask), NULL);
 
   /* definition and creation of IMUTask */
-  osThreadDef(IMUTask, IMU_task, osPriorityIdle, 0, 512);
+  osThreadDef(IMUTask, IMU_Task, osPriorityIdle, 0, 512);
   IMUTaskHandle = osThreadCreate(osThread(IMUTask), NULL);
 
   /* definition and creation of DetectTask */
@@ -205,7 +205,7 @@ __weak void Calibrate_Task(void const * argument)
 * @retval None
 */
 /* USER CODE END Header_IMU_task */
-__weak void IMU_task(void const * argument)
+__weak void IMU_Task(void const * argument)
 {
   /* USER CODE BEGIN IMU_task */
   /* Infinite loop */
