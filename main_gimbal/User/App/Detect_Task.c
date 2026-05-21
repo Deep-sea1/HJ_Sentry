@@ -38,7 +38,7 @@ void Offline_Warning(uint8_t level)
     aRGB_led_show(RGB);
 }
 
-void Detect_task(void const *pvParameters)
+void Detect_Task(void const *pvParameters)
 {
     vTaskDelay(DETECT_TASK_INIT_TIME);
 

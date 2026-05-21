@@ -64,7 +64,7 @@ osThreadId DecodeTaskHandle;
 void StartDefaultTask(void const * argument);
 void Calibrate_Task(void const * argument);
 void IMU_Task(void const * argument);
-void Detect_task(void const * argument);
+void Detect_Task(void const * argument);
 void USB_Task(void const * argument);
 void Decode_Task(void const * argument);
 
@@ -143,7 +143,7 @@ void MX_FREERTOS_Init(void) {
   IMUTaskHandle = osThreadCreate(osThread(IMUTask), NULL);
 
   /* definition and creation of DetectTask */
-  osThreadDef(DetectTask, Detect_task, osPriorityIdle, 0, 128);
+  osThreadDef(DetectTask, Detect_Task, osPriorityIdle, 0, 128);
   DetectTaskHandle = osThreadCreate(osThread(DetectTask), NULL);
 
   /* definition and creation of USBTask */
@@ -198,40 +198,40 @@ __weak void Calibrate_Task(void const * argument)
   /* USER CODE END Calibrate_Task */
 }
 
-/* USER CODE BEGIN Header_IMU_task */
+/* USER CODE BEGIN Header_IMU_Task */
 /**
 * @brief Function implementing the IMUTask thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END Header_IMU_task */
+/* USER CODE END Header_IMU_Task */
 __weak void IMU_Task(void const * argument)
 {
-  /* USER CODE BEGIN IMU_task */
+  /* USER CODE BEGIN IMU_Task */
   /* Infinite loop */
   for(;;)
   {
     osDelay(1);
   }
-  /* USER CODE END IMU_task */
+  /* USER CODE END IMU_Task */
 }
 
-/* USER CODE BEGIN Header_Detect_task */
+/* USER CODE BEGIN Header_Detect_Task */
 /**
 * @brief Function implementing the DetectTask thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END Header_Detect_task */
-__weak void Detect_task(void const * argument)
+/* USER CODE END Header_Detect_Task */
+__weak void Detect_Task(void const * argument)
 {
-  /* USER CODE BEGIN Detect_task */
+  /* USER CODE BEGIN Detect_Task */
   /* Infinite loop */
   for(;;)
   {
     osDelay(1);
   }
-  /* USER CODE END Detect_task */
+  /* USER CODE END Detect_Task */
 }
 
 /* USER CODE BEGIN Header_USB_Task */
