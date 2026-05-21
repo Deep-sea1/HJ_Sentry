@@ -70,7 +70,7 @@ include_directories(Core/Inc
         User/App
 
         User/Algorithm/AHRS
-        User/Algorithm/ARMMath
+        User/Algorithm/Math
         User/Algorithm/Filter
         User/Algorithm/PID
         User/Algorithm/Ramp

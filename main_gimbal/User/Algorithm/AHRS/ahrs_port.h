@@ -25,13 +25,13 @@
 #define RAD_TO_ANGLE 57.295779513082320876798154814105f
 #endif
 
-extern void AHRS_get_height(fp32 *high);
-extern void AHRS_get_latitude(fp32 *latitude);
-extern fp32 AHRS_invSqrt(fp32 num);
-extern fp32 AHRS_sinf(fp32 angle);
-extern fp32 AHRS_cosf(fp32 angle);
-extern fp32 AHRS_tanf(fp32 angle);
-extern fp32 AHRS_asinf(fp32 sin);
-extern fp32 AHRS_acosf(fp32 cos);
-extern fp32 AHRS_atan2f(fp32 y, fp32 x);
+extern void ahrs_get_height(fp32 *high);
+extern void ahrs_get_latitude(fp32 *latitude);
+extern fp32 ahrs_inv_sqrt(fp32 num);
+extern fp32 ahrs_sinf(fp32 angle);
+extern fp32 ahrs_cosf(fp32 angle);
+extern fp32 ahrs_tanf(fp32 angle);
+extern fp32 ahrs_asinf(fp32 sin);
+extern fp32 ahrs_acosf(fp32 cos);
+extern fp32 ahrs_atan2f(fp32 y, fp32 x);
 #endif //DEMO1_AHRS_MIDDLEWARE_H

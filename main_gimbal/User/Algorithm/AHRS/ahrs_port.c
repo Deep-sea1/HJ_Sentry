@@ -43,7 +43,7 @@ void ahrs_get_latitude(fp32* latitude)
  * @retval         ����1/sqrt ������ĵ���
  */
 
-fp32 ahrs_invSqrt(fp32 num)
+fp32 ahrs_inv_sqrt(fp32 num)
 {
     return 1/sqrtf(num);
 
@@ -64,7 +64,7 @@ fp32 ahrs_invSqrt(fp32 num)
  * @retval         ���ض�Ӧ�Ƕȵ�sinֵ
  */
 
-fp32 AHRS_sinf(fp32 angle)
+fp32 ahrs_sinf(fp32 angle)
 {
     return arm_sin_f32(angle);
 }
@@ -111,7 +111,7 @@ fp32 ahrs_asinf(fp32 sin)
  * @retval         ���ض�Ӧ�ĽǶ� ��λ����
  */
 
-fp32 AHRS_acosf(fp32 cos)
+fp32 ahrs_acosf(fp32 cos)
 {
 
     return acosf(cos);
