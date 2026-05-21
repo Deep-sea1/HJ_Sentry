@@ -11,13 +11,13 @@ volatile float twoKi = twoKiDef;
 volatile float integralFBx = 0.0f,  integralFBy = 0.0f, integralFBz = 0.0f;	// integral error terms scaled by Ki
 
 /**
-  * @brief          ���ݼ��ٶȵ����ݣ������Ƶ����ݽ�����Ԫ����ʼ��
-  * @param[in]      ��Ҫ��ʼ������Ԫ������
-  * @param[in]      ���ڳ�ʼ���ļ��ٶȼ�,(x,y,z)��Ϊ�� ��λ m/s2
-  * @param[in]      ���ڳ�ʼ���Ĵ����Ƽ�,(x,y,z)��Ϊ�� ��λ uT
-  * @retval         ���ؿ�
+  * @brief          ??????????????????????????????????????
+  * @param[in]      ???????????????????
+  * @param[in]      ???????????????,(x,y,z)????? ??λ m/s2
+  * @param[in]      ????????????????,(x,y,z)????? ??λ uT
+  * @retval         ?????
   */
-void AHRS_init(fp32 quat[4],const fp32 accel[3], const fp32 mag[3])
+void ahrs_init(fp32 quat[4],const fp32 accel[3], const fp32 mag[3])
 {
     quat[0] = 1.0f;
     quat[1] = 0.0f;
@@ -25,12 +25,12 @@ void AHRS_init(fp32 quat[4],const fp32 accel[3], const fp32 mag[3])
     quat[3] = 0.0f;
 }
 
-bool_t AHRS_update(fp32 quat[4],  fp32 timing_time,  fp32 gyro[3],  fp32 accel[3],  fp32 mag[3])
+bool_t ahrs_update(fp32 quat[4],  fp32 timing_time,  fp32 gyro[3],  fp32 accel[3],  fp32 mag[3])
 {
-    MahonyAHRSupdate(quat, gyro[0], gyro[1], gyro[2], accel[0], accel[1], accel[2], mag[0], mag[1], mag[2]);
+    mahony_ahrs_update(quat, gyro[0], gyro[1], gyro[2], accel[0], accel[1], accel[2], mag[0], mag[1], mag[2]);
 }
 
-void MahonyAHRSupdate(float q[4], float gx, float gy, float gz, float ax, float ay, float az, float mx, float my, float mz) {
+void mahony_ahrs_update(float q[4], float gx, float gy, float gz, float ax, float ay, float az, float mx, float my, float mz) {
     float recipNorm;
     float q0q0, q0q1, q0q2, q0q3, q1q1, q1q2, q1q3, q2q2, q2q3, q3q3;
     float hx, hy, bx, bz;
@@ -40,7 +40,7 @@ void MahonyAHRSupdate(float q[4], float gx, float gy, float gz, float ax, float 
 
     // Use IMU algorithm if magnetometer measurement invalid (avoids NaN in magnetometer normalisation)
     if((mx == 0.0f) && (my == 0.0f) && (mz == 0.0f)) {
-        MahonyAHRSupdateIMU(q, gx, gy, gz, ax, ay, az);
+        mahony_ahrs_update_imu(q, gx, gy, gz, ax, ay, az);
         return;
     }
 
@@ -131,7 +131,7 @@ void MahonyAHRSupdate(float q[4], float gx, float gy, float gz, float ax, float 
     q[3] *= recipNorm;
 }
 
-void MahonyAHRSupdateIMU(float q[4], float gx, float gy, float gz, float ax, float ay, float az) {
+void mahony_ahrs_update_imu(float q[4], float gx, float gy, float gz, float ax, float ay, float az) {
     float recipNorm;
     float halfvx, halfvy, halfvz;
     float halfex, halfey, halfez;

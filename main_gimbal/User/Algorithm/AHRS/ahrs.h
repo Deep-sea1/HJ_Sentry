@@ -21,7 +21,7 @@
   * @param[in]      ���ڳ�ʼ���Ĵ����Ƽ�,(x,y,z)��Ϊ�� ��λ uT
   * @retval         ���ؿ�
   */
-extern void AHRS_init(fp32 quat[4], const fp32 accel[3], const fp32 mag[3]);
+extern void ahrs_init(fp32 quat[4], const fp32 accel[3], const fp32 mag[3]);
 
 /**
   * @brief          ���������ǵ����ݣ����ٶȵ����ݣ������Ƶ����ݽ�����Ԫ������
@@ -32,7 +32,7 @@ extern void AHRS_init(fp32 quat[4], const fp32 accel[3], const fp32 mag[3]);
   * @param[in]      ���ڳ�ʼ���Ĵ���������,����˳��(x,y,z) ��λ uT
   * @retval         1:���³ɹ�, 0:����ʧ��
   */
-extern bool_t AHRS_update(fp32 quat[4],  fp32 timing_time,  fp32 gyro[3],  fp32 accel[3],  fp32 mag[3]);
+extern bool_t ahrs_update(fp32 quat[4],  fp32 timing_time,  fp32 gyro[3],  fp32 accel[3],  fp32 mag[3]);
 
 /**
   * @brief          ������Ԫ����С�����Ӧ��ŷ����ƫ��yaw
@@ -70,7 +70,7 @@ extern void get_angle(const fp32 quat[4], fp32 *yaw, fp32 *pitch, fp32 *roll);
 extern fp32 get_carrier_gravity(void);
 
 
-extern void MahonyAHRSupdate(float q[4], float gx, float gy, float gz, float ax, float ay, float az, float mx, float my, float mz) ;
-extern void MahonyAHRSupdateIMU(float q[4], float gx, float gy, float gz, float ax, float ay, float az) ;
+extern void mahony_ahrs_update(float q[4], float gx, float gy, float gz, float ax, float ay, float az, float mx, float my, float mz) ;
+extern void mahony_ahrs_update_imu(float q[4], float gx, float gy, float gz, float ax, float ay, float az) ;
 #endif
 

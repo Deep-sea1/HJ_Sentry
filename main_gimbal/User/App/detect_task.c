@@ -10,7 +10,7 @@ detect_device_t detect_list[DETECT_DEVICE_LIST_LEN];
 uint32_t RGB = Green;
 uint32_t warning_level = 0;
 
-static void Detect_Init(uint16_t index, uint32_t threshold_time, uint8_t level)
+static void detect_init(uint16_t index, uint32_t threshold_time, uint8_t level)
 {
     detect_list[index].status = OFFLINE;
     detect_list[index].last_online_time = HAL_GetTick();
@@ -18,17 +18,17 @@ static void Detect_Init(uint16_t index, uint32_t threshold_time, uint8_t level)
     detect_list[index].warning_level = level;
 }
 
-void Detect_Handle(uint8_t index)
+void detect_handle(uint8_t index)
 {
     detect_list[index].last_online_time = HAL_GetTick();
 }
 
-uint8_t Get_Detect_Status(uint8_t index)
+uint8_t get_detect_status(uint8_t index)
 {
     return detect_list[index].status;
 }
 
-void Offline_Warning(uint8_t level)
+void offline_warning(uint8_t level)
 {
     switch (level) {
         case 0: {RGB = Green; } break;
@@ -42,7 +42,7 @@ void Detect_Task(void const *pvParameters)
 {
     vTaskDelay(DETECT_TASK_INIT_TIME);
 
-    Detect_Init(DETECT_IMU, 200, 1);
+    detect_init(DETECT_IMU, 200, 1);
 
     while (1) {
         warning_level = 0;
@@ -57,7 +57,7 @@ void Detect_Task(void const *pvParameters)
             }
         }
 
-        Offline_Warning(warning_level);
+        offline_warning(warning_level);
         vTaskDelay(40);
     }
 }

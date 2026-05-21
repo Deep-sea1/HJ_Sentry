@@ -13,7 +13,7 @@
  * @retval         ���ؿ�
  */
 
-void AHRS_get_height(fp32* high)
+void ahrs_get_height(fp32* high)
 {
     if (high != NULL)
     {
@@ -28,7 +28,7 @@ void AHRS_get_height(fp32* high)
  * @retval         ���ؿ�
  */
 
-void AHRS_get_latitude(fp32* latitude)
+void ahrs_get_latitude(fp32* latitude)
 {
     if (latitude != NULL)
     {
@@ -43,7 +43,7 @@ void AHRS_get_latitude(fp32* latitude)
  * @retval         ����1/sqrt ������ĵ���
  */
 
-fp32 AHRS_invSqrt(fp32 num)
+fp32 ahrs_invSqrt(fp32 num)
 {
     return 1/sqrtf(num);
 
@@ -75,7 +75,7 @@ fp32 AHRS_sinf(fp32 angle)
  * @retval         ���ض�Ӧ�Ƕȵ�cosֵ
  */
 
-fp32 AHRS_cosf(fp32 angle)
+fp32 ahrs_cosf(fp32 angle)
 {
     return arm_cos_f32(angle);
 }
@@ -87,7 +87,7 @@ fp32 AHRS_cosf(fp32 angle)
  * @retval         ���ض�Ӧ�Ƕȵ�tanֵ
  */
 
-fp32 AHRS_tanf(fp32 angle)
+fp32 ahrs_tanf(fp32 angle)
 {
     return tanf(angle);
 }
@@ -98,7 +98,7 @@ fp32 AHRS_tanf(fp32 angle)
  * @retval         ���ؽǶ� ��λ����
  */
 
-fp32 AHRS_asinf(fp32 sin)
+fp32 ahrs_asinf(fp32 sin)
 {
 
     return asinf(sin);
@@ -125,7 +125,7 @@ fp32 AHRS_acosf(fp32 cos)
  * @retval         ���ض�Ӧ�ĽǶ� ��λ����
  */
 
-fp32 AHRS_atan2f(fp32 y, fp32 x)
+fp32 Aahrs_atan2f(fp32 y, fp32 x)
 {
     return atan2f(y, x);
 }

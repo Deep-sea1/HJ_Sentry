@@ -127,7 +127,7 @@ static CANCommInstance *imu_init_runtime(void)
         TEMPERATURE_PID_KP,
         TEMPERATURE_PID_KI,
         TEMPERATURE_PID_KD);
-    AHRS_init(INS_quat, INS_accel, INS_mag);
+    ahrs_init(INS_quat, INS_accel, INS_mag);
     accel_fliter_1[0] = accel_fliter_2[0] = accel_fliter_3[0] = INS_accel[0];
     accel_fliter_1[1] = accel_fliter_2[1] = accel_fliter_3[1] = INS_accel[1];
     accel_fliter_1[2] = accel_fliter_2[2] = accel_fliter_3[2] = INS_accel[2];
@@ -214,7 +214,7 @@ static void imu_update_attitude(void)
     /* 更新校准后的 IMU 三轴数据 */
     imu_cali_slove(INS_gyro, INS_accel, INS_mag, &bmi088_real_data);
     /* 更新四元数姿态解算结果 */
-    AHRS_update(INS_quat, timing_time, INS_gyro, accel_fliter_3, INS_mag);
+    ahrs_update(INS_quat, timing_time, INS_gyro, accel_fliter_3, INS_mag);
     /* 计算欧拉角并通过 CAN 链路发送 */
     get_angle(INS_quat, &INS_angle[0], &INS_angle[1], &INS_angle[2]);
 }
@@ -223,7 +223,7 @@ static void imu_publish_state(CANCommInstance *INS_CAN)
 {
     CANCommSend(INS_CAN, (uint8_t *)&(INS_angle[0]));
     /* 喂入 IMU 在线检测 */
-    Detect_Handle(DETECT_IMU);
+    detect_handle(DETECT_IMU);
 }
 
 /* IMU 数据校准：根据安装矩阵完成坐标变换并叠加零漂补偿 */
