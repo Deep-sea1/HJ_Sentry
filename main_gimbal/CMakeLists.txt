@@ -52,6 +52,8 @@ endif ()
 include_directories(Core/Inc
         Drivers/STM32F4xx_HAL_Driver/Inc
         Drivers/STM32F4xx_HAL_Driver/Inc/Legacy
+        Drivers/CMSIS/Device/ST/STM32F4xx/Include
+        Drivers/CMSIS/Include
         Middlewares/Third_Party/FreeRTOS/Source/include
         Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS
         Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F
@@ -60,14 +62,8 @@ include_directories(Core/Inc
         Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src
         Middlewares/ST/STM32_USB_Device_Library/Core/Inc
         Middlewares/ST/STM32_USB_Device_Library/Core/Src
-        Drivers/CMSIS/Device/ST/STM32F4xx/Include
-        Drivers/CMSIS/Include
-
-        User/BSP
-
-        User/Common
-
-        User/App
+        USB_DEVICE/App
+        USB_DEVICE/Target
 
         User/Algorithm/AHRS
         User/Algorithm/Math
@@ -75,17 +71,24 @@ include_directories(Core/Inc
         User/Algorithm/PID
         User/Algorithm/Ramp
 
+        User/App
+
+        User/BSP
+
+        User/Common
+
         User/Device/BMI088
         User/Device/Remote
+
+        User/Module/INS
 
         User/Service/CAN
         User/Service/FaultMonitor
         User/Service/Protocol
         User/Service/Support
 
-        USB_DEVICE/App
-        USB_DEVICE/Target
-        )
+
+)
 
 
 add_definitions(-DDEBUG -DUSE_HAL_DRIVER -DSTM32F407xx)
@@ -94,14 +97,15 @@ file(GLOB_RECURSE SOURCES
         "Core/*.*"
         "Middlewares/*.*"
         "Drivers/*.*"
+        "User/Algorithm/*.*"
+        "User/App/*.*"
         "User/BSP/*.*"
         "User/Common/*.*"
-        "User/App/*.*"
-        "User/Algorithm/*.*"
         "User/Device/*.*"
+        "User/Module/*.*"
         "User/Service/*.*"
         "USB_DEVICE/*.*"
-        )
+)
 
 set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/STM32F407IGHX_FLASH.ld)
 
