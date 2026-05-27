@@ -104,7 +104,7 @@
 #include "bsp_flash.h"
 #include "bsp_rc.h"
 #include "remote.h"
-#include "imu_task.h"
+#include "ins.h"
 
 
 //include head,gimbal,gyro,accel,mag. gyro,accel and mag have the same data struct. total 5(CALI_LIST_LENGHT) devices, need data lenght + 5 * 4 bytes(name[3]+cali)

@@ -50,7 +50,7 @@
 /* USER CODE END Variables */
 osThreadId defaultTaskHandle;
 osThreadId CalibrateTaskHandle;
-osThreadId IMUTaskHandle;
+osThreadId INSTaskHandle;
 osThreadId DetectTaskHandle;
 osThreadId USBTaskHandle;
 osThreadId DecodeTaskHandle;
@@ -63,7 +63,7 @@ osThreadId DecodeTaskHandle;
 
 void StartDefaultTask(void const * argument);
 void Calibrate_Task(void const * argument);
-void IMU_Task(void const * argument);
+void INS_Task(void const * argument);
 void Detect_Task(void const * argument);
 void USB_Task(void const * argument);
 void Decode_Task(void const * argument);
@@ -138,9 +138,9 @@ void MX_FREERTOS_Init(void) {
   osThreadDef(CalibrateTask, Calibrate_Task, osPriorityNormal, 0, 512);
   CalibrateTaskHandle = osThreadCreate(osThread(CalibrateTask), NULL);
 
-  /* definition and creation of IMUTask */
-  osThreadDef(IMUTask, IMU_Task, osPriorityIdle, 0, 512);
-  IMUTaskHandle = osThreadCreate(osThread(IMUTask), NULL);
+  /* definition and creation of INSTask */
+  osThreadDef(INSTask, INS_Task, osPriorityIdle, 0, 512);
+  INSTaskHandle = osThreadCreate(osThread(INSTask), NULL);
 
   /* definition and creation of DetectTask */
   osThreadDef(DetectTask, Detect_Task, osPriorityIdle, 0, 128);
@@ -198,22 +198,22 @@ __weak void Calibrate_Task(void const * argument)
   /* USER CODE END Calibrate_Task */
 }
 
-/* USER CODE BEGIN Header_IMU_Task */
+/* USER CODE BEGIN Header_INS_Task */
 /**
-* @brief Function implementing the IMUTask thread.
+* @brief Function implementing the INSTask thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END Header_IMU_Task */
-__weak void IMU_Task(void const * argument)
+/* USER CODE END Header_INS_Task */
+__weak void INS_Task(void const * argument)
 {
-  /* USER CODE BEGIN IMU_Task */
+  /* USER CODE BEGIN INS_Task */
   /* Infinite loop */
   for(;;)
   {
     osDelay(1);
   }
-  /* USER CODE END IMU_Task */
+  /* USER CODE END INS_Task */
 }
 
 /* USER CODE BEGIN Header_Detect_Task */

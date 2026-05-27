@@ -1,12 +1,7 @@
-//
-// Created by 24100 on 2026/5/26.
-//
-
 #ifndef MAIN_GIMBAL_INS_H
 #define MAIN_GIMBAL_INS_H
 
 #include "struct_typedef.h"
-#include "can_common.h"
 
 /* ================================ 宏定义 ================================ */
 /* SPI DMA 传输长度 */
@@ -51,24 +46,12 @@ typedef struct
 } Eulr_t;
 
 /* ================================ 接口声明 ================================ */
-
-/* 陀螺仪标定接口：输出比例与零漂标定结果 */
-extern void INS_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3], uint16_t *time_count);
-
-/* 写入陀螺仪标定结果：同步比例与零漂参数 */
-extern void INS_set_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3]);
-
-/* 获取当前四元数解算结果 */
-extern const fp32 *get_INS_quat_point(void);
-
-/* 获取当前欧拉角解算结果，顺序为 yaw、pitch、roll，单位为 rad */
-extern const fp32 *get_INS_angle_point(void);
-
-/* 获取当前陀螺仪角速度，顺序为 x、y、z，单位为 rad/s */
-extern const fp32 *get_gyro_data_point(void);
-
-/* 获取当前加速度数据，顺序为 x、y、z，单位为 m/s2 */
-extern const fp32 *get_accel_data_point(void);
+extern void ins_init(void);
+extern void ins_wait_update(void);
+extern void ins_update(void);
+extern void ins_publish(void);
+extern void ins_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3], uint16_t *time_count);
+extern void ins_set_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3]);
 
 
 #endif //MAIN_GIMBAL_INS_H

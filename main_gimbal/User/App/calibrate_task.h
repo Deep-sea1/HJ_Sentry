@@ -123,9 +123,9 @@
 #define gyro_cali_enable_control()          RC_restart(CALI_SBUS_RX_BUF_NUM)
 
 // calc the zero drift function of gyro, 计算陀螺仪零漂
-#define gyro_cali_fun(cali_scale, cali_offset, time_count)  INS_cali_gyro((cali_scale), (cali_offset), (time_count))
+#define gyro_cali_fun(cali_scale, cali_offset, time_count)  ins_cali_gyro((cali_scale), (cali_offset), (time_count))
 //set the zero drift to the INS task, 设置在INS task内的陀螺仪零漂
-#define gyro_set_cali(cali_scale, cali_offset)              INS_set_cali_gyro((cali_scale), (cali_offset))
+#define gyro_set_cali(cali_scale, cali_offset)              ins_set_cali_gyro((cali_scale), (cali_offset))
 
 
 #define FLASH_USER_ADDR         ADDR_FLASH_SECTOR_9 //write flash page 9,保存的flash页地址

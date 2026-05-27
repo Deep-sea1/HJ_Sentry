@@ -1,7 +1,3 @@
-//
-// Created by 24100 on 2026/5/26.
-//
-
 #include "main.h"
 #include "cmsis_os.h"
 #include "bsp_imu_pwm.h"
@@ -11,26 +7,28 @@
 #include "ahrs.h"
 #include "calibrate_task.h"
 #include "detect_task.h"
+#include "can_common.h"
+#include "ins.h"
 
 /* ================================ 宏定义 ================================ */
 #define IMU_temp_PWM(pwm)  imu_pwm_set(pwm)
 
-#define BMI088_BOARD_INSTALL_SPIN_MA TRIX \
+#define BMI088_BOARD_INSTALL_SPIN_MATRIX \
     { 0.0f, 1.0f, 0.0f},                 \
     {-1.0f, 0.0f, 0.0f},                 \
     { 0.0f, 0.0f, 1.0f}
 
 /* ================================ 内部函数声明 ================================ */
-static void imu_cali_slove(fp32 gyro[3], fp32 accel[3], fp32 mag[3], bmi088_real_data_t *bmi088);
-static void imu_temp_control(fp32 temp);
-static void imu_cmd_spi_dma(void);
-static void imu_init_sensor(void);
-static can_comm_instance_t *imu_init_runtime(void);
-static void imu_wait_for_update(void);
-static void imu_handle_dma_result(void);
-static void imu_update_accel_filter(void);
-static void imu_update_attitude(void);
-static void imu_publish_state(can_comm_instance_t *ins_can);
+static void ins_cali_slove(fp32 gyro[3], fp32 accel[3], fp32 mag[3], bmi088_real_data_t *bmi088);
+static void ins_temp_control(fp32 temp);
+static void ins_cmd_spi_dma(void);
+static void ins_init_sensor(void);
+static void ins_init_runtime(void);
+static void ins_wait_for_update(void);
+static void ins_handle_dma_result(void);
+static void ins_update_accel_filter(void);
+static void ins_update_attitude(void);
+static void ins_publish_state(void);
 
 /* ================================ 外部变量 ================================ */
 extern SPI_HandleTypeDef hspi1;
@@ -80,14 +78,15 @@ static fp32 INS_mag[3] = {0.0f, 0.0f, 0.0f};
 fp32 INS_quat[4] = {0.0f, 0.0f, 0.0f, 0.0f};
 fp32 INS_angle[3] = {0.0f, 0.0f, 0.0f};
 
-can_init_config_t INS_CAN_config = {
+can_init_config_t ins_can_config = {
     .can_handle = &hcan2,
     .tx_id = 0x001,
     .send_data_len = sizeof(float),
     .recv_data_len = sizeof(float),
 };
+static can_comm_instance_t *ins_can = NULL;
 
-static void imu_init_sensor(void)
+static void ins_init_sensor(void)
 {
     /* 持续尝试初始化 BMI088，直到传感器准备就绪 */
     while (BMI088_init())
@@ -96,14 +95,14 @@ static void imu_init_sensor(void)
     }
 }
 
-static can_comm_instance_t *imu_init_runtime(void)
+static void ins_init_runtime(void)
 {
     /* 初始化 IMU 数据发送使用的 CAN 实例 */
-    can_comm_instance_t *temp_can = can_comm_init(&INS_CAN_config);
+    ins_can = can_comm_init(&ins_can_config);
 
     /* 读取首帧原始数据并完成一次初始校准 */
     BMI088_read(bmi088_real_data.gyro, bmi088_real_data.accel, &bmi088_real_data.temp);
-    imu_cali_slove(INS_gyro, INS_accel, INS_mag, &bmi088_real_data);
+    ins_cali_slove(INS_gyro, INS_accel, INS_mag, &bmi088_real_data);
 
     /* 初始化温控 PID、姿态解算与加速度滤波状态 */
     pid_init(
@@ -127,11 +126,9 @@ static can_comm_instance_t *imu_init_runtime(void)
     }
     SPI1_DMA_init((uint32_t)gyro_dma_tx_buf, (uint32_t)gyro_dma_rx_buf, SPI_DMA_GYRO_LENGHT);
     imu_start_dma_flag = 1;
-
-    return temp_can;
 }
 
-static void imu_wait_for_update(void)
+static void ins_wait_for_update(void)
 {
     /* 等待一次 IMU 数据更新通知 */
     while (ulTaskNotifyTake(pdTRUE, portMAX_DELAY) != pdPASS)
@@ -139,7 +136,7 @@ static void imu_wait_for_update(void)
     }
 }
 
-static void imu_handle_dma_result(void)
+static void ins_handle_dma_result(void)
 {
     /* 解析 DMA 返回的陀螺仪数据 */
     if (gyro_update_flag & (1 << IMU_NOTIFY_SHFITS))
@@ -165,11 +162,11 @@ static void imu_handle_dma_result(void)
         BMI088_temperature_read_over(
             accel_temp_dma_rx_buf + BMI088_ACCEL_RX_BUF_DATA_OFFSET,
             &bmi088_real_data.temp);
-        imu_temp_control(bmi088_real_data.temp);
+        ins_temp_control(bmi088_real_data.temp);
     }
 }
 
-static void imu_update_accel_filter(void)
+static void ins_update_accel_filter(void)
 {
     /* 对加速度数据执行三阶低通滤波 */
     accel_fliter_1[0] = accel_fliter_2[0];
@@ -194,26 +191,51 @@ static void imu_update_accel_filter(void)
         INS_accel[2] * fliter_num[2];
 }
 
-static void imu_update_attitude(void)
+static void ins_update_attitude(void)
 {
-    imu_update_accel_filter();
+    ins_update_accel_filter();
     /* 更新校准后的 IMU 三轴数据 */
-    imu_cali_slove(INS_gyro, INS_accel, INS_mag, &bmi088_real_data);
+    ins_cali_slove(INS_gyro, INS_accel, INS_mag, &bmi088_real_data);
     /* 更新四元数姿态解算结果 */
     ahrs_update(INS_quat, timing_time, INS_gyro, accel_fliter_3, INS_mag);
     /* 计算欧拉角并通过 CAN 链路发送 */
     get_angle(INS_quat, &INS_angle[0], &INS_angle[1], &INS_angle[2]);
 }
 
-static void imu_publish_state(can_comm_instance_t *INS_CAN)
+static void ins_publish_state(void)
 {
-    CANCommSend(INS_CAN, (uint8_t *)&(INS_angle[0]));
+    if (ins_can != NULL)
+    {
+        CANCommSend(ins_can, (uint8_t *)&(INS_angle[0]));
+    }
     /* 喂入 IMU 在线检测 */
     detect_handle(DETECT_IMU);
 }
 
+void ins_init(void)
+{
+    ins_init_sensor();
+    ins_init_runtime();
+}
+
+void ins_wait_update(void)
+{
+    ins_wait_for_update();
+}
+
+void ins_update(void)
+{
+    ins_handle_dma_result();
+    ins_update_attitude();
+}
+
+void ins_publish(void)
+{
+    ins_publish_state();
+}
+
 /* IMU 数据校准：根据安装矩阵完成坐标变换并叠加零漂补偿 */
-static void imu_cali_slove(fp32 gyro[3], fp32 accel[3], fp32 mag[3], bmi088_real_data_t *bmi088)
+static void ins_cali_slove(fp32 gyro[3], fp32 accel[3], fp32 mag[3], bmi088_real_data_t *bmi088)
 {
     /* 按安装矩阵完成坐标变换，并叠加当前零漂补偿 */
     for (uint8_t i = 0; i < 3; i++)
@@ -232,7 +254,7 @@ static void imu_cali_slove(fp32 gyro[3], fp32 accel[3], fp32 mag[3], bmi088_real
 }
 
 /* IMU 温控：在预热阶段与恒温阶段之间切换控制输出 */
-static void imu_temp_control(fp32 temp)
+static void ins_temp_control(fp32 temp)
 {
     uint16_t tempPWM;
     static uint8_t temp_constant_time = 0;
@@ -282,7 +304,7 @@ void gyro_offset_calc(fp32 gyro_offset[3], fp32 gyro[3], uint16_t *offset_time_c
 }
 
 /* 陀螺仪标定接口：输出比例与零漂标定结果 */
-void INS_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3], uint16_t *time_count)
+void ins_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3], uint16_t *time_count)
 {
     /* 标定首帧先恢复历史零漂 */
     if (*time_count == 0)
@@ -305,7 +327,7 @@ void INS_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3], uint16_t *time_count
 }
 
 /* 写入陀螺仪标定结果：同步比例与零漂参数 */
-void INS_set_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3])
+void ins_set_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3])
 {
     /* 同步外部传入的零漂参数 */
     gyro_cali_offset[0] = cali_offset[0];
@@ -317,13 +339,13 @@ void INS_set_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3])
 }
 
 /* 获取当前四元数解算结果 */
-const fp32 *get_INS_quat_point(void)
+const fp32 *get_ins_quat_point(void)
 {
     return INS_quat;
 }
 
 /* 获取当前欧拉角解算结果 */
-const fp32 *get_INS_angle_point(void)
+const fp32 *get_ins_angle_point(void)
 {
     return INS_angle;
 }
@@ -350,7 +372,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
         accel_temp_update_flag |= 1 << IMU_DR_SHFITS;
         if (imu_start_dma_flag)
         {
-            imu_cmd_spi_dma();
+            ins_cmd_spi_dma();
         }
     }
     /* 陀螺仪数据就绪：触发陀螺仪采样 */
@@ -359,7 +381,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
         gyro_update_flag |= 1 << IMU_DR_SHFITS;
         if (imu_start_dma_flag)
         {
-            imu_cmd_spi_dma();
+            ins_cmd_spi_dma();
         }
     }
     /* 软件中断：唤醒 IMU 任务处理本轮数据 */
@@ -375,7 +397,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 }
 
 /* SPI DMA 调度：按标志位顺序启动陀螺仪、加速度计与温度采样 */
-static void imu_cmd_spi_dma(void)
+static void ins_cmd_spi_dma(void)
 {
     UBaseType_t uxSavedInterruptStatus;
     uxSavedInterruptStatus = taskENTER_CRITICAL_FROM_ISR();
@@ -467,7 +489,7 @@ void DMA2_Stream2_IRQHandler(void)
         }
 
         /* 尝试继续调度下一笔 SPI DMA 读取 */
-        imu_cmd_spi_dma();
+        ins_cmd_spi_dma();
 
         /* 当陀螺仪数据准备完成后，唤醒任务进入解算流程 */
         if (gyro_update_flag & (1 << IMU_UPDATE_SHFITS))
@@ -478,6 +500,3 @@ void DMA2_Stream2_IRQHandler(void)
         }
     }
 }
-
-
-#include "../ins.h"

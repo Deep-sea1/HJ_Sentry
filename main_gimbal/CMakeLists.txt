@@ -105,7 +105,7 @@ file(GLOB_RECURSE SOURCES
         "User/Module/*.*"
         "User/Service/*.*"
         "USB_DEVICE/*.*"
-)
+        )
 
 set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/STM32F407IGHX_FLASH.ld)
 
