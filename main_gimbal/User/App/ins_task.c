@@ -2,7 +2,10 @@
 #include "ins.h"
 #include "cmsis_os.h"
 
-/* IMU 主任务：完成传感器初始化、姿态解算与在线更新 */
+/**
+ * @brief  INS 主任务入口
+ * @note   任务层只负责编排调度；BMI088 采样、AHRS 解算和 CAN 发布由 INS 模块完成。
+ */
 void INS_Task(void const *pvParameters)
 {
     osDelay(INS_TASK_INIT_TIME);
