@@ -2,6 +2,7 @@
 #define INS_H
 
 #include "struct_typedef.h"
+#include "bmi088_driver.h"
 
 /* ================================ 宏定义 ================================ */
 /* BMI088 SPI DMA 读帧长度 */
@@ -45,7 +46,7 @@ typedef struct
     fp32 roll;     // 横滚角 (rad)
 } Eulr_t;
 
-/* ================================ 接口声明 ================================ */
+/* ================================ 初始化与调度 ============================ */
 /** @brief 初始化 BMI088、AHRS、滤波状态和 CAN 发布实例 */
 extern void ins_init(void);
 
@@ -58,12 +59,42 @@ extern void ins_update(void);
 /** @brief 发布当前姿态角并喂入在线检测 */
 extern void ins_publish(void);
 
+/* ================================ INS 内部流程 ============================ */
+/**
+ * @brief  初始化 INS 运行期状态
+ * @note   首帧 BMI088 数据用于初始化 AHRS 四元数和加速度滤波器历史值。
+ */
+extern void ins_init_runtime(void);
+
+/**
+ * @brief  将 BMI088 原始数据转换到 INS 坐标系
+ * @note   陀螺仪叠加零漂补偿；加速度只做安装矩阵转换和偏置补偿。
+ */
+extern void ins_cali_slove(fp32 gyro[3], fp32 accel[3], fp32 mag[3], const bmi088_real_data_t *bmi088);
+
+/** @brief 对加速度数据执行三阶低通滤波，降低 AHRS 输入噪声 */
+extern void ins_update_accel_filter(void);
+
+/**
+ * @brief  更新 INS 姿态解算结果
+ * @note   数据流为 BMI088 原始值 -> 坐标变换和零漂补偿 -> AHRS -> 欧拉角。
+ */
+extern void ins_update_attitude(void);
+
+/** @brief 通过 CAN 发布 yaw 角，并喂入 IMU 在线检测 */
+extern void ins_publish_state(void);
+
+/* ================================ 标定接口 ================================ */
+/** @brief 根据静止状态下的角速度积分估计陀螺仪零漂 */
+extern void gyro_offset_calc(fp32 gyro_offset[3], fp32 gyro[3], uint16_t *offset_time_count);
+
 /** @brief 陀螺仪零漂标定迭代接口 */
 extern void ins_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3], uint16_t *time_count);
 
 /** @brief 写入陀螺仪零漂标定结果 */
 extern void ins_set_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3]);
 
+/* ================================ 数据访问 ================================ */
 /** @brief 获取当前四元数解算结果 */
 extern const fp32 *get_ins_quat_point(void);
 
