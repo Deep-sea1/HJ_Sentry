@@ -1,7 +1,6 @@
 #include "remote.h"
 #include "main.h"
 #include "bsp_usart.h"
-#include "detect_task.h"
 #include "string.h"
 #include "cmsis_os.h"
 #include "user_lib.h"
@@ -249,6 +248,5 @@ static void sbus_to_rc(volatile const uint8_t *sbus_buf, rc_ctrl_t *rc_ctrl)
     memcpy(&rc_send,&rc_ctrl->rc,sizeof(rc_send));
     CANCommSend(remote_send_ins,(uint8_t *)&rc_send);
 }
-
 
 

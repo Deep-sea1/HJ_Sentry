@@ -1,63 +1,21 @@
 #include "detect_task.h"
+#include "../Service/Detect/detect.h"
 #include "cmsis_os.h"
-#include "bsp_buzzer.h"
-#include "bsp_led.h"
-#include "FreeRTOS.h"
 
-#define DETECT_TASK_INIT_TIME  (8000)
-
-detect_device_t detect_list[DETECT_DEVICE_LIST_LEN];
-uint32_t RGB = Green;
-uint32_t warning_level = 0;
-
-static void detect_init(uint16_t index, uint32_t threshold_time, uint8_t level)
-{
-    detect_list[index].status = OFFLINE;
-    detect_list[index].last_online_time = HAL_GetTick();
-    detect_list[index].offline_threshold = threshold_time;
-    detect_list[index].warning_level = level;
-}
-
-void detect_handle(uint8_t index)
-{
-    detect_list[index].last_online_time = HAL_GetTick();
-}
-
-uint8_t get_detect_status(uint8_t index)
-{
-    return detect_list[index].status;
-}
-
-void offline_warning(uint8_t level)
-{
-    switch (level) {
-        case 0: {RGB = Green; } break;
-        case 1: {RGB = Red;   } break;
-        default:{RGB = White; } break;
-    }
-    aRGB_led_show(RGB);
-}
-
+/**
+ * @brief  离线检测任务入口
+ * @note   任务层只负责编排调度；设备表、超时判断和告警输出由 Detect 服务完成。
+ */
 void Detect_Task(void const *pvParameters)
 {
-    vTaskDelay(DETECT_TASK_INIT_TIME);
+    /* 上电初期不立刻报离线，避免 INS 等慢启动模块还没喂狗就触发告警。 */
+    osDelay(DETECT_TASK_INIT_TIME);
+    detect_init();
 
-    detect_init(DETECT_IMU, 200, 1);
-
-    while (1) {
-        warning_level = 0;
-
-        for (uint8_t i = 0; i < DETECT_DEVICE_LIST_LEN; i++) {
-            if ((HAL_GetTick() - detect_list[i].last_online_time) > detect_list[i].offline_threshold) {
-                detect_list[i].status = OFFLINE;
-                warning_level = detect_list[i].warning_level >= warning_level ?
-                                detect_list[i].warning_level : warning_level;
-            } else {
-                detect_list[i].status = ONLINE;
-            }
-        }
-
-        offline_warning(warning_level);
-        vTaskDelay(40);
+    while (1)
+    {
+        detect_update();
+        detect_warn();
+        osDelay(DETECT_TASK_PERIOD_TIME);
     }
 }

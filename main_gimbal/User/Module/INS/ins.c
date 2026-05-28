@@ -1,6 +1,6 @@
 #include "main.h"
 #include "ahrs.h"
-#include "detect_task.h"
+#include "../../Service/Detect/detect.h"
 #include "can_common.h"
 #include "ins.h"
 #include "ins_bmi088.h"

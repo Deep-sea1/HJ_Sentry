@@ -92,7 +92,7 @@ void ins_bmi088_wait_update(void)
  * @brief  BMI088 恒温控制
  * @note   上电预热阶段全功率加热，温度稳定后切换到 PID 闭环。
  */
-void ins_temp_control(fp32 temp)
+static void ins_temp_control(fp32 temp)
 {
     uint16_t tempPWM;
     static uint8_t temp_constant_time = 0;
@@ -168,7 +168,7 @@ const bmi088_real_data_t *ins_bmi088_get_data(void)
  * @brief  按状态位调度 BMI088 SPI DMA 读数
  * @note   同一时刻只允许一笔 SPI DMA 传输，顺序为陀螺仪、加速度计、温度。
  */
-void ins_cmd_spi_dma(void)
+static void ins_cmd_spi_dma(void)
 {
     UBaseType_t uxSavedInterruptStatus;
     uxSavedInterruptStatus = taskENTER_CRITICAL_FROM_ISR();

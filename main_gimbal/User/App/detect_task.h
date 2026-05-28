@@ -1,41 +1,14 @@
-//
-// Created by xhuanc on 2022/3/10.
-//
+#ifndef DETECT_TASK_H
+#define DETECT_TASK_H
 
-#ifndef _DETECTION_H_
-#define _DETECTION_H_
-#include "../Common/struct_typedef.h"
-#include <stdbool.h>
+/* ================================ 宏定义 ================================ */
+/* 等待系统其余任务和外设完成启动，单位 ms */
+#define DETECT_TASK_INIT_TIME   8000
 
-#define ONLINE 1
-#define OFFLINE 0
+/* 离线检测扫描周期，单位 ms */
+#define DETECT_TASK_PERIOD_TIME 40
 
-typedef struct {
-    uint32_t last_online_time;
-    uint8_t status;
-    uint32_t offline_threshold;
-    uint8_t warning_level;
-}__packed detect_device_t;
-
-typedef enum {
-    DETECT_IMU = 0,
-    DETECT_DEVICE_LIST_LEN,
-}detect_device_e;
-
-typedef enum
-{
-    White  = 0xFFFFFFFF,
-    Blue   = 0xFF0000FF,
-    Green  = 0xFF00FF00,
-    Yellow = 0xFFFFFF00,
-    Pink   = 0xFFFF00FF,
-    Purple = 0xFF8000FF,
-    Orange = 0xFFFF8000,
-    Red    = 0xFFFF0000
-}led_color_e;
-
-extern detect_device_t detect_list[DETECT_DEVICE_LIST_LEN];
-extern void Detect_Task(void const*pvParameters);
-extern void detect_handle(uint8_t index);
+/** @brief 离线检测任务入口，由 FreeRTOS 创建并周期调度 */
+extern void Detect_Task(void const *pvParameters);
 
 #endif

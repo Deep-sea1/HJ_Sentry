@@ -2,7 +2,6 @@
 #include <string.h>
 #include "FreeRTOS.h"
 #include "queue.h"
-#include "detect_task.h"
 #include "../Service/CAN/can_dispatch.h"
 
 extern CAN_HandleTypeDef hcan1;
