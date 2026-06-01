@@ -83,6 +83,7 @@ include_directories(Core/Inc
         User/Module/INS
 
         User/Service/CAN
+        User/Service/Calibrate
         User/Service/Detect
         User/Service/Protocol
         User/Service/Support

@@ -4,7 +4,7 @@
 #include "bsp_imu_pwm.h"
 #include "bsp_spi.h"
 #include "pid.h"
-#include "calibrate_task.h"
+#include "calibrate.h"
 #include "ins.h"
 
 /* ================================ 宏定义 ================================ */

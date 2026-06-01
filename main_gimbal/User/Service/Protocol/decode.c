@@ -81,11 +81,11 @@ static void nav_can_init(void)
         .tx_id = 0, .recv_data_len = sizeof(receive_competition_info), .send_data_len = 0
     };
 
-    nav_chassis_ctrl_can = can_comm_init(&chassis_ctrl_config);
-    nav_mode_ctrl_can    = can_comm_init(&mode_ctrl_config);
-    nav_posture_cmd_can  = can_comm_init(&posture_cmd_config);
-    nav_posture_cmd_rx   = can_comm_init(&posture_cmd_rx_config);
-    nav_target_info_rx   = can_comm_init(&target_info_rx_config);
+    nav_chassis_ctrl_can    = can_comm_init(&chassis_ctrl_config);
+    nav_mode_ctrl_can       = can_comm_init(&mode_ctrl_config);
+    nav_posture_cmd_can     = can_comm_init(&posture_cmd_config);
+    nav_posture_cmd_rx      = can_comm_init(&posture_cmd_rx_config);
+    nav_target_info_rx      = can_comm_init(&target_info_rx_config);
     nav_competition_info_rx = can_comm_init(&competition_info_rx_config);
 }
 
