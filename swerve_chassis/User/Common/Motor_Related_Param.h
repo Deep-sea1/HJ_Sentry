@@ -48,7 +48,7 @@
 // 1. 先把大 YAW 手动转到你认为的底盘正前方向
 // 2. 读取当前 yaw.position 的值
 // 3. 将读到的值填到下面这个宏里
-#define YAW_CHASSIS_FRONT_ECD 2415
+#define YAW_CHASSIS_FRONT_ECD 4426
 
 /* -----------------舵向电机 PID 参数-------------------- */
 
@@ -77,10 +77,10 @@
 
 /* -----------------舵向电机对齐参数-------------------- */
 
-#define STR_LF_OFFSET (3419)
-#define STR_RF_OFFSET (5468)
-#define STR_RB_OFFSET (2040)
-#define STR_LB_OFFSET (4001)
+#define STR_LF_OFFSET (1371)
+#define STR_RF_OFFSET (3421)
+#define STR_RB_OFFSET (-9)
+#define STR_LB_OFFSET (1953)
 
 /* -----------------PID 前馈增益系数-------------------- */
 

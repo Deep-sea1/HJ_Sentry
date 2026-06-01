@@ -360,10 +360,10 @@ static void Chassis_Handle_Mode_Transition(Chassis_Mode_e old_mode, Chassis_Mode
 void STR_Offset_Init_Handler()
 {
     /* 按机械安装角配置四个舵轮的零点偏移（减逆加顺） */
-    STR_Motor_Offset_Init(&chassis.steer[STR_MOTOR_LF], STR_LF_OFFSET, STR_LF_OFFSET - ECD45 * 6 - ECD30 - ECD15 * 0);
-    STR_Motor_Offset_Init(&chassis.steer[STR_MOTOR_RF], STR_RF_OFFSET, STR_RF_OFFSET - ECD45 * 4 - ECD30 - ECD15 * 0);
-    STR_Motor_Offset_Init(&chassis.steer[STR_MOTOR_RB], STR_RB_OFFSET, STR_RB_OFFSET - ECD45 * 2 - ECD30 - ECD15 * 0);
-    STR_Motor_Offset_Init(&chassis.steer[STR_MOTOR_LB], STR_LB_OFFSET, STR_LB_OFFSET - ECD45 * 8 - ECD30 - ECD15 * 0);
+    STR_Motor_Offset_Init(&chassis.steer[STR_MOTOR_LF], STR_LF_OFFSET, STR_LF_OFFSET - ECD45 * 4 - ECD30 - ECD15 * 0);
+    STR_Motor_Offset_Init(&chassis.steer[STR_MOTOR_RF], STR_RF_OFFSET, STR_RF_OFFSET - ECD45 * 2 - ECD30 - ECD15 * 0);
+    STR_Motor_Offset_Init(&chassis.steer[STR_MOTOR_RB], STR_RB_OFFSET, STR_RB_OFFSET + ECD45 * 0 - ECD30 - ECD15 * 0);
+    STR_Motor_Offset_Init(&chassis.steer[STR_MOTOR_LB], STR_LB_OFFSET, STR_LB_OFFSET - ECD45 * 6 - ECD30 - ECD15 * 0);
 }
 
 /**
