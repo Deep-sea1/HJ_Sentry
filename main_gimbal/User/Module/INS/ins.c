@@ -216,9 +216,8 @@ static void ins_publish_state(void)
     if (ins_can != NULL)
     {
         CANCommSend(ins_can, (uint8_t *)&(INS_angle[0])); // 当前协议只发送 yaw，长度由 ins_can_config 限定为 1 个 float。
+        detect_handle(DETECT_IMU);
     }
-
-    detect_handle(DETECT_IMU);
 }
 
 /** @brief 获取当前四元数解算结果 */
