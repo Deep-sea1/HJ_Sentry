@@ -1,11 +1,11 @@
 #ifndef MAIN_GIMBAL_DECODE_TASK_H
 #define MAIN_GIMBAL_DECODE_TASK_H
 
-#include "protocol_sentry.h"
+/* ================================ 宏定义 ================================ */
+/* 上位机协议解析任务轮询周期，单位 ms */
+#define DECODE_TASK_PERIOD_TIME 1
 
-extern void Decode_Task(void const *arg);
-extern void usb_receiver(uint8_t *buf, uint32_t len);
-extern volatile sentry_posture_cmd_t current_sentry_posture_cmd;
-extern volatile uint8_t sentry_posture_cmd_updated;
+/** @brief 上位机协议解析任务入口，由 FreeRTOS 创建并周期调度 */
+extern void Decode_Task(void const *pvParameters);
 
 #endif
