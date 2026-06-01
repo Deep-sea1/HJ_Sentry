@@ -107,44 +107,6 @@ static void nav_can_periodic_forward(void)
     }
 }
 
-/** @brief 初始化 USB 解包缓存和导航 CAN 转发实例 */
-void decode_init(void)
-{
-    usb_fifo_init();
-    nav_can_init();
-    memset(&last_auto_chassis_ctrl, 0, sizeof(last_auto_chassis_ctrl));
-    memset(&last_mode_ctrl, 0, sizeof(last_mode_ctrl));
-    memset(&last_posture_cmd, 0, sizeof(last_posture_cmd));
-}
-
-/** @brief 从 USB FIFO 解包上位机数据并处理 CAN/USB 转发 */
-void decode_update(void)
-{
-    portENTER_CRITICAL();
-    decode_unpack_fifo_data();
-    portEXIT_CRITICAL();
-
-    if (nav_target_info_rx->update_flag)
-    {
-        memcpy(&new_target_info, CANCommGet(nav_target_info_rx), sizeof(target_info_t));
-        encode_send_data(TARGET_INFO_CMD_ID, &new_target_info, sizeof(target_info_t));
-    }
-
-    if (nav_competition_info_rx->update_flag)
-    {
-        memcpy(&new_competition_info, CANCommGet(nav_competition_info_rx), sizeof(receive_competition_info));
-        encode_send_data(RECEIVE_COMPETITION_INFO_CMD_ID, &new_competition_info, sizeof(receive_competition_info));
-    }
-
-    nav_can_periodic_forward();
-}
-
-/** @brief 写入 USB CDC 接收到的原始数据 */
-void usb_receiver(uint8_t *buf, uint32_t len)
-{
-    fifo_s_puts(&usb_fifo, (char *)buf, len);
-}
-
 /** @brief 从 USB FIFO 中按协议帧格式解包数据 */
 static void decode_unpack_fifo_data(void)
 {
@@ -323,4 +285,42 @@ static uint16_t decode_data_solve(uint8_t *frame)
     nav_forward_inited = 1;
     index += decode_receive_header.data_length + 2;
     return index;
+}
+
+/** @brief 初始化 USB 解包缓存和导航 CAN 转发实例 */
+void decode_init(void)
+{
+    usb_fifo_init();
+    nav_can_init();
+    memset(&last_auto_chassis_ctrl, 0, sizeof(last_auto_chassis_ctrl));
+    memset(&last_mode_ctrl, 0, sizeof(last_mode_ctrl));
+    memset(&last_posture_cmd, 0, sizeof(last_posture_cmd));
+}
+
+/** @brief 从 USB FIFO 解包上位机数据并处理 CAN/USB 转发 */
+void decode_update(void)
+{
+    portENTER_CRITICAL();
+    decode_unpack_fifo_data();
+    portEXIT_CRITICAL();
+
+    if (nav_target_info_rx->update_flag)
+    {
+        memcpy(&new_target_info, CANCommGet(nav_target_info_rx), sizeof(target_info_t));
+        encode_send_data(TARGET_INFO_CMD_ID, &new_target_info, sizeof(target_info_t));
+    }
+
+    if (nav_competition_info_rx->update_flag)
+    {
+        memcpy(&new_competition_info, CANCommGet(nav_competition_info_rx), sizeof(receive_competition_info));
+        encode_send_data(RECEIVE_COMPETITION_INFO_CMD_ID, &new_competition_info, sizeof(receive_competition_info));
+    }
+
+    nav_can_periodic_forward();
+}
+
+/** @brief 写入 USB CDC 接收到的原始数据 */
+void usb_receiver(uint8_t *buf, uint32_t len)
+{
+    fifo_s_puts(&usb_fifo, (char *)buf, len);
 }
