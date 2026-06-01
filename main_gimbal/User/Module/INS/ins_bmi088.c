@@ -10,6 +10,18 @@
 /* ================================ 宏定义 ================================ */
 #define IMU_temp_PWM(pwm)  imu_pwm_set(pwm)
 
+/* ================================ 内部全貌声明 ============================ */
+static void ins_temp_control(fp32 temp);
+static void ins_cmd_spi_dma(void);
+void ins_bmi088_init_sensor(void);
+void ins_bmi088_read_once(void);
+void ins_bmi088_start_dma(void);
+void ins_bmi088_wait_update(void);
+void ins_bmi088_handle_dma_result(void);
+const bmi088_real_data_t *ins_bmi088_get_data(void);
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin);
+void DMA2_Stream2_IRQHandler(void);
+
 /* ================================ 外部依赖 =============================== */
 extern SPI_HandleTypeDef hspi1;
 

@@ -23,6 +23,7 @@ typedef struct
     uint8_t  warning_level;      // 离线告警等级
 } detect_device_config_t;
 
+/* ================================ 设备枚举 =============================== */
 typedef enum
 {
     DETECT_IMU = 0,
@@ -60,12 +61,5 @@ extern uint8_t get_detect_status(uint8_t index);
 
 /** @brief 获取当前汇总告警等级 */
 extern uint8_t get_detect_warning_level(void);
-
-/* ================================ 内部流程接口 ============================ */
-/** @brief 初始化单个受监控设备的离线参数 */
-extern void detect_device_init(uint8_t index, uint32_t threshold_time, uint8_t level);
-
-/** @brief 将告警等级转换为灯效颜色并输出 */
-extern void offline_warning(uint8_t level);
 
 #endif

@@ -12,6 +12,24 @@
     {-1.0f, 0.0f, 0.0f},                 \
     { 0.0f, 0.0f, 1.0f}
 
+/* ================================ 内部全貌声明 ============================ */
+static void ins_init_runtime(void);
+static void ins_cali_slove(fp32 gyro[3], fp32 accel[3], fp32 mag[3], const bmi088_real_data_t *bmi088);
+static void gyro_offset_calc(fp32 gyro_offset[3], fp32 gyro[3], uint16_t *offset_time_count);
+static void ins_update_accel_filter(void);
+static void ins_update_attitude(void);
+static void ins_publish_state(void);
+void ins_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3], uint16_t *time_count);
+void ins_set_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3]);
+void ins_init(void);
+void ins_wait_update(void);
+void ins_update(void);
+void ins_publish(void);
+const fp32 *get_ins_quat_point(void);
+const fp32 *get_ins_angle_point(void);
+const fp32 *get_gyro_data_point(void);
+const fp32 *get_accel_data_point(void);
+
 /* ================================ 坐标标定 =============================== */
 fp32 gyro_scale_factor[3][3]  = {BMI088_BOARD_INSTALL_SPIN_MATRIX}; // 陀螺仪安装矩阵
 fp32 gyro_offset[3]           = {0.0f, 0.0f, 0.0f};                 // 当前陀螺仪零漂补偿量
@@ -55,7 +73,7 @@ static can_comm_instance_t *ins_can = NULL;
  * @brief  将 BMI088 原始数据转换到 INS 坐标系
  * @note   陀螺仪叠加零漂补偿；加速度只做安装矩阵转换和偏置补偿。
  */
-void ins_cali_slove(fp32 gyro[3], fp32 accel[3], fp32 mag[3], const bmi088_real_data_t *bmi088)
+static void ins_cali_slove(fp32 gyro[3], fp32 accel[3], fp32 mag[3], const bmi088_real_data_t *bmi088)
 {
     (void)mag;
 
@@ -77,7 +95,7 @@ void ins_cali_slove(fp32 gyro[3], fp32 accel[3], fp32 mag[3], const bmi088_real_
 }
 
 /** @brief 根据静止状态下的角速度积分估计陀螺仪零漂 */
-void gyro_offset_calc(fp32 gyro_offset[3], fp32 gyro[3], uint16_t *offset_time_count)
+static void gyro_offset_calc(fp32 gyro_offset[3], fp32 gyro[3], uint16_t *offset_time_count)
 {
     if (gyro_offset == NULL || gyro == NULL || offset_time_count == NULL)
     {
@@ -131,7 +149,7 @@ void ins_set_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3])
  * @brief  初始化 INS 运行期状态
  * @note   首帧 BMI088 数据用于初始化 AHRS 四元数和加速度滤波器历史值。
  */
-void ins_init_runtime(void)
+static void ins_init_runtime(void)
 {
     ins_can = can_comm_init(&ins_can_config);
 
@@ -151,7 +169,7 @@ void ins_init_runtime(void)
 }
 
 /** @brief 对加速度数据执行三阶低通滤波，降低 AHRS 输入噪声 */
-void ins_update_accel_filter(void)
+static void ins_update_accel_filter(void)
 {
     /* 三轴使用同一组滤波系数，保持 AHRS 输入的轴间相位特性一致。 */
     accel_fliter_1[0] = accel_fliter_2[0];
@@ -180,7 +198,7 @@ void ins_update_accel_filter(void)
  * @brief  更新 INS 姿态解算结果
  * @note   数据流为 BMI088 原始值 -> 坐标变换和零漂补偿 -> AHRS -> 欧拉角。
  */
-void ins_update_attitude(void)
+static void ins_update_attitude(void)
 {
     const bmi088_real_data_t *bmi088 = ins_bmi088_get_data();
 
@@ -193,7 +211,7 @@ void ins_update_attitude(void)
 }
 
 /** @brief 通过 CAN 发布 yaw 角，并喂入 IMU 在线检测 */
-void ins_publish_state(void)
+static void ins_publish_state(void)
 {
     if (ins_can != NULL)
     {
@@ -201,6 +219,30 @@ void ins_publish_state(void)
     }
 
     detect_handle(DETECT_IMU);
+}
+
+/** @brief 获取当前四元数解算结果 */
+const fp32 *get_ins_quat_point(void)
+{
+    return INS_quat;
+}
+
+/** @brief 获取当前欧拉角解算结果 */
+const fp32 *get_ins_angle_point(void)
+{
+    return INS_angle;
+}
+
+/** @brief 获取当前陀螺仪角速度 */
+const fp32 *get_gyro_data_point(void)
+{
+    return INS_gyro;
+}
+
+/** @brief 获取当前加速度 */
+const fp32 *get_accel_data_point(void)
+{
+    return INS_accel;
 }
 
 /** @brief 初始化 INS 模块及其依赖的 BMI088 采样链路 */
@@ -227,28 +269,4 @@ void ins_update(void)
 void ins_publish(void)
 {
     ins_publish_state();
-}
-
-/** @brief 获取当前四元数解算结果 */
-const fp32 *get_ins_quat_point(void)
-{
-    return INS_quat;
-}
-
-/** @brief 获取当前欧拉角解算结果 */
-const fp32 *get_ins_angle_point(void)
-{
-    return INS_angle;
-}
-
-/** @brief 获取当前陀螺仪角速度 */
-const fp32 *get_gyro_data_point(void)
-{
-    return INS_gyro;
-}
-
-/** @brief 获取当前加速度 */
-const fp32 *get_accel_data_point(void)
-{
-    return INS_accel;
 }
