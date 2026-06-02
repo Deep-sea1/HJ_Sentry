@@ -1,5 +1,5 @@
 #include "travelling_motor.h"
-#include "detect_task.h"
+#include "detect.h"
 
 /** @brief 初始化驱动电机对象 */
 void TRA_Motor_Init(TRA_Motor_t *motor)
@@ -67,13 +67,13 @@ void TRA_Motor_Can_Decode(TRA_Motor_t *motor, uint8_t can_type, uint32_t can_id,
         switch(can_id) {
             case CAN_TRAVELLING_MOTOR_LF: {
                 DJI_Motor_Decode(&(motor[TRA_MOTOR_LF].motor), can_msg);
-                Detect_Handle(DETECT_CHASSIS_3508_LF);
+                detect_handle(DETECT_CHASSIS_3508_LF);
             }
                 break;
 
             case CAN_TRAVELLING_MOTOR_LB: {
                 DJI_Motor_Decode(&(motor[TRA_MOTOR_LB].motor), can_msg);
-                Detect_Handle(DETECT_CHASSIS_3508_LB);
+                detect_handle(DETECT_CHASSIS_3508_LB);
             }
                 break;
 
@@ -87,13 +87,13 @@ void TRA_Motor_Can_Decode(TRA_Motor_t *motor, uint8_t can_type, uint32_t can_id,
         switch(can_id) {
             case CAN_TRAVELLING_MOTOR_RF: {
                 DJI_Motor_Decode(&(motor[TRA_MOTOR_RF].motor), can_msg);
-                Detect_Handle(DETECT_CHASSIS_3508_RF);
+                detect_handle(DETECT_CHASSIS_3508_RF);
             }
                 break;
 
             case CAN_TRAVELLING_MOTOR_RB: {
                 DJI_Motor_Decode(&(motor[TRA_MOTOR_RB].motor), can_msg);
-                Detect_Handle(DETECT_CHASSIS_3508_RB);
+                detect_handle(DETECT_CHASSIS_3508_RB);
             }
                 break;
 

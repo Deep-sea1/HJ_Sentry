@@ -7,7 +7,7 @@
 /*============================ 头文件包含 ============================#1#
 #include "bsp_cap.h"
 #include "bsp_can.h"
-#include "detect_task.h"
+#include "detect.h"
 
 /*============================ 变量定义 ============================#1#
 Cap_FeedbackFrame_t cap_feedback;
@@ -60,7 +60,7 @@ void Cap_Message_Decode(CAN_TYPE can, uint16_t ID, uint8_t *data)
         for (int i = 0; i < 6; i++) {
             cap_feedback.data[i] = data[i];
         }
-        Detect_Handle(DETECT_CAP);
+        detect_handle(DETECT_CAP);
     }
 }
 

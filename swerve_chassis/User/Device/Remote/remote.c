@@ -8,7 +8,7 @@
 
 #include "main.h"
 #include "bsp_usart.h"
-#include "detect_task.h"
+#include "detect.h"
 #include "string.h"
 #include "cmsis_os.h"
 #include "user_lib.h"

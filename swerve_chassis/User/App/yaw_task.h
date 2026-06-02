@@ -9,7 +9,7 @@
 #include "user_lib.h"
 #include "protocol_sentry.h"
 #include "filter.h"
-#include "detect_task.h"
+#include "detect.h"
 #include "bsp_can.h"
 #include "chassis_task.h"
 

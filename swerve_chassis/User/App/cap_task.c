@@ -8,7 +8,7 @@
 #include "cap_task.h"
 #include "can.h"
 #include "cmsis_os.h"
-#include "detect_task.h"
+#include "detect.h"
 #include "chassis_task.h"
 #include "yaw_task.h"
 
@@ -106,7 +106,7 @@ void Cap_Data_Get(uint32_t can_id, const uint8_t *rx_data)
         feedback_frame.power_set = (rx_data[0] << 8) | rx_data[1];
         feedback_frame.current_power = (rx_data[2] << 8) | rx_data[3];
         feedback_frame.voltage = (rx_data[4] << 8) | rx_data[5];
-        Detect_Handle(DETECT_CAP);
+        detect_handle(DETECT_CAP);
     }
 }
 

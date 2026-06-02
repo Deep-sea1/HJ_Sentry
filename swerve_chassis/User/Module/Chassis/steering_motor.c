@@ -1,6 +1,6 @@
 #include "steering_motor.h"
 #include "math.h"
-#include "detect_task.h"
+#include "detect.h"
 
 /* ================================ 静态变量定义 ================================ */
 static fp32 adja;          // 融合方向解算中的平行分量中间量
@@ -238,13 +238,13 @@ void STR_Motor_Can_Decode(STR_Motor_t *motor, uint8_t can_type, uint32_t can_id,
         switch(can_id) {
             case CAN_STEERING_MOTOR_LF: {
                 DJI_Motor_Decode(&(motor[STR_MOTOR_LF].motor), can_msg);
-                Detect_Handle(DETECT_CHASSIS_6020_LF);
+                detect_handle(DETECT_CHASSIS_6020_LF);
             }
                 break;
 
             case CAN_STEERING_MOTOR_LB: {
                 DJI_Motor_Decode(&(motor[STR_MOTOR_LB].motor), can_msg);
-                Detect_Handle(DETECT_CHASSIS_6020_LB);
+                detect_handle(DETECT_CHASSIS_6020_LB);
             }
                 break;
 
@@ -258,13 +258,13 @@ void STR_Motor_Can_Decode(STR_Motor_t *motor, uint8_t can_type, uint32_t can_id,
         switch(can_id) {
             case CAN_STEERING_MOTOR_RF: {
                 DJI_Motor_Decode(&(motor[STR_MOTOR_RF].motor), can_msg);
-                Detect_Handle(DETECT_CHASSIS_6020_RF);
+                detect_handle(DETECT_CHASSIS_6020_RF);
             }
                 break;
 
             case CAN_STEERING_MOTOR_RB: {
                 DJI_Motor_Decode(&(motor[STR_MOTOR_RB].motor), can_msg);
-                Detect_Handle(DETECT_CHASSIS_6020_RB);
+                detect_handle(DETECT_CHASSIS_6020_RB);
             }
                 break;
 

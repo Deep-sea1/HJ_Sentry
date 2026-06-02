@@ -1,6 +1,6 @@
 #include "main.h"
 #include "ahrs.h"
-#include "detect_task.h"
+#include "detect.h"
 #include "ins.h"
 #include "ins_bmi088.h"
 
@@ -183,7 +183,7 @@ static void ins_update_attitude(void)
 static void ins_publish_state(void)
 {
     imu_done_flag = 1;
-    Detect_Handle(DETECT_IMU);
+    detect_handle(DETECT_IMU);
 }
 
 /** @brief 获取当前四元数解算结果 */

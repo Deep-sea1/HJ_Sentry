@@ -150,8 +150,8 @@ void Yaw_Offline_Handle()
 {
     if(yaw.mode != YAW_RELAX) {
         /* 仅在控制模式下检查链路离线，异常时立即回退失能 */
-        if(detect_list[DETECT_UART].status == OFFLINE ||
-           detect_list[DETECT_YAW].status == OFFLINE) {
+        if(get_detect_status(DETECT_UART) == OFFLINE ||
+           get_detect_status(DETECT_YAW) == OFFLINE) {
             yaw.mode = YAW_RELAX;
         }
     }

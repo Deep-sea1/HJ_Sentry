@@ -9,7 +9,7 @@
 /* ================================ 头文件包含 ================================ */
 #include "dm_motor.h"
 #include "user_lib.h"
-#include "detect_task.h"
+#include "detect.h"
 #include "yaw_task.h"
 
 /* ================================ 宏定义 ================================ */
@@ -207,7 +207,7 @@ void DM_Motor_Decode(Yaw_t *motor, CAN_TYPE hcan, uint32_t can_id, uint8_t *data
             first_order_filter_cali(&yaw_pos_filter, yaw_pos_unwrapped);
 
             /* 更新设备在线检测 */
-            Detect_Handle(DETECT_YAW);
+            detect_handle(DETECT_YAW);
         }
     }
 }

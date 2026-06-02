@@ -203,8 +203,8 @@ static void Chassis_Send_Dji_Frames(const int16_t str_out[WHEEL_CNT], const int1
 /** @brief 判断大 yaw 反推参考是否可用于自动模式锁角 */
 static bool_t Chassis_Is_Yaw_Frame_Valid(void)
 {
-    if(detect_list[DETECT_UART].status == OFFLINE ||
-       detect_list[DETECT_YAW].status == OFFLINE) {
+    if(get_detect_status(DETECT_UART) == OFFLINE ||
+       get_detect_status(DETECT_YAW) == OFFLINE) {
         return 0;
     }
 
@@ -222,7 +222,7 @@ static bool_t Chassis_Is_IMU_Frame_Valid(void)
     const fp32 *ins_gyro = get_gyro_data_point();
 
     /* IMU 必须完成首帧解算且在线，避免预热/掉线时污染自动模式锁角 */
-    if(imu_done_flag == 0 || detect_list[DETECT_IMU].status == OFFLINE) {
+    if(imu_done_flag == 0 || get_detect_status(DETECT_IMU) == OFFLINE) {
         return 0;
     }
 
@@ -697,7 +697,7 @@ void Chassis_Motor_Mapping_Handler()
 
     Chassis_Power_Ctrl_Handler(str_out, tra_out);
     power_limit = chassis.cmd_data.chassis_power_limit;
-    if (detect_list[DETECT_CAP].status == ONLINE) {
+    if (get_detect_status(DETECT_CAP) == ONLINE) {
         power_limit += cap_Get_Boosting_Power(25.0f, 10.0f, 5.0f);
     }
 
@@ -721,19 +721,19 @@ void Chassis_Watching_Dog_Handler()
 {
     if(chassis.mode[NOW] != CHASSIS_RELAX) {
         /* 检查四个行进电机在线状态 */
-        if(detect_list[DETECT_CHASSIS_3508_RF].status == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
-        if(detect_list[DETECT_CHASSIS_3508_LF].status == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
-        if(detect_list[DETECT_CHASSIS_3508_LB].status == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
-        if(detect_list[DETECT_CHASSIS_3508_RB].status == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
+        if(get_detect_status(DETECT_CHASSIS_3508_RF) == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
+        if(get_detect_status(DETECT_CHASSIS_3508_LF) == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
+        if(get_detect_status(DETECT_CHASSIS_3508_LB) == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
+        if(get_detect_status(DETECT_CHASSIS_3508_RB) == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
 
         /* 检查四个舵向电机在线状态 */
-        if(detect_list[DETECT_CHASSIS_6020_RF].status == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
-        if(detect_list[DETECT_CHASSIS_6020_RB].status == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
-        if(detect_list[DETECT_CHASSIS_6020_LF].status == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
-        if(detect_list[DETECT_CHASSIS_6020_LB].status == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
+        if(get_detect_status(DETECT_CHASSIS_6020_RF) == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
+        if(get_detect_status(DETECT_CHASSIS_6020_RB) == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
+        if(get_detect_status(DETECT_CHASSIS_6020_LF) == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
+        if(get_detect_status(DETECT_CHASSIS_6020_LB) == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
 
         /* 检查板间串口通信和上位机心跳 */
-        if(detect_list[DETECT_UART].status == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
+        if(get_detect_status(DETECT_UART) == OFFLINE) chassis.mode[NOW] = CHASSIS_RELAX;
         if(chassis.cmd_data.chassis_online == 0) chassis.mode[NOW] = CHASSIS_RELAX;
     }
 }
@@ -802,7 +802,7 @@ void USART1_IRQHandler(void)
         __HAL_UART_CLEAR_PEFLAG(&huart1);           // F4 上通过该宏一并清理 IDLE 标志
         __HAL_DMA_DISABLE(huart1.hdmarx);
         Chassis_Cmd_Update(&usart1_buff[0]);
-        Detect_Handle(DETECT_UART);
+        detect_handle(DETECT_UART);
         __HAL_DMA_CLEAR_FLAG(huart1.hdmarx, DMA_HISR_TCIF5);
         __HAL_DMA_SET_COUNTER(huart1.hdmarx, CHASSIS_BUFFER_SIZE);
         __HAL_DMA_ENABLE(huart1.hdmarx);
