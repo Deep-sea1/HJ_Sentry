@@ -88,6 +88,8 @@ include_directories(Core/Inc
         User/Module/Chassis
         User/Module/INS
         User/Module/PowerControl
+        User/Module/Yaw
+        User/Module/Cap
 
         User/Service/CAN
         User/Service/Calibrate
