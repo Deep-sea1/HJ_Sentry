@@ -114,8 +114,7 @@ void HardFault_Handler(void)
       "MRSNE r0, PSP \n"
       "B HardFault_C_Handler \n"
   );
-    /* USER CODE END W1_HardFault_IRQn 0 */
-  }
+  /* USER CODE END W1_HardFault_IRQn 0 */
 }
 
 /**
@@ -284,7 +283,7 @@ void TIM2_IRQHandler(void)
 /**
   * @brief This function handles USART1 global interrupt.
   */
-void USART1_IRQHandler(void)
+__weak void USART1_IRQHandler(void)
 {
   /* USER CODE BEGIN USART1_IRQn 0 */
 
