@@ -66,45 +66,34 @@ include_directories(Core/Inc
         USB_DEVICE/App
         USB_DEVICE/Target
 
-        User/BSP/adc
-        User/BSP/buzzer
-        User/BSP/can
-        User/BSP/cap
-        User/BSP/crc32
-        User/BSP/delay
-        User/BSP/dwt
-        User/BSP/flash
-        User/BSP/imu_pwm
-        User/BSP/led
-        User/BSP/rc
-        User/BSP/spi
-        User/BSP/usart
+        User/App
+
+        User/Algorithm/AHRS
+        User/Algorithm/Filter
+        User/Algorithm/Math
+        User/Algorithm/PID
+        User/Algorithm/Ramp
+
+        User/BSP
 
         User/Common
 
-        User/Device/Can_Hardwares
+        User/Device/BMI088
+        User/Device/CanHardwares
         User/Device/Motor/DJI
         User/Device/Motor/DM
-        User/Device/Sensors/BMI088
-        User/Device/Sensors/WaltMeter
-        User/Module/Power_Meter
+        User/Device/PowerMeter
+        User/Device/Remote
 
-        User/Middleware/Algorithm/AHRS
-        User/Middleware/Algorithm/Filter
-        User/Middleware/Algorithm/Math
-        User/Middleware/Algorithm/User_Lib
-        User/Middleware/PID
-        User/Middleware/Utility
-        User/Middleware/Vofa
+        User/Module/Chassis
+        User/Module/INS
+        User/Module/PowerControl
 
-        User/Module/Swerve_Motor
-        User/Module/Swerve_Motor/PowerControl
-        User/Module/Remote
-        User/Module/Fault_Monitor
-
-        User/Protocol
-
-        User/Task
+        User/Service/CAN
+        User/Service/Calibrate
+        User/Service/Debug
+        User/Service/Detect
+        User/Service/Support
         )
 
 
@@ -116,45 +105,13 @@ file(GLOB_RECURSE SOURCES
         "Middlewares/*.*"
         "USB_DEVICE/*.*"
 
-        "User/BSP/adc/*.*"
-        "User/BSP/buzzer/*.*"
-        "User/BSP/can/*.*"
-        "User/BSP/cap/*.*"
-        "User/BSP/crc32/*.*"
-        "User/BSP/delay/*.*"
-        "User/BSP/dwt/*.*"
-        "User/BSP/flash/*.*"
-        "User/BSP/imu_pwm/*.*"
-        "User/BSP/led/*.*"
-        "User/BSP/rc/*.*"
-        "User/BSP/spi/*.*"
-        "User/BSP/usart/*.*"
-
+        "User/Algorithm/*.*"
+        "User/App/*.*"
+        "User/BSP/*.*"
         "User/Common/*.*"
-
-        "User/Device/Can_Hardwares/*.*"
-        "User/Device/Motor/DJI/*.*"
-        "User/Device/Motor/DM/*.*"
-        "User/Device/Sensors/BMI088/*.*"
-        "User/Device/Sensors/WaltMeter/*.*"
-        "User/Module/Power_Meter/*.*"
-
-        "User/Middleware/Algorithm/AHRS/*.*"
-        "User/Middleware/Algorithm/Filter/*.*"
-        "User/Middleware/Algorithm/Math/*.*"
-        "User/Middleware/Algorithm/User_Lib/*.*"
-        "User/Middleware/PID/*.*"
-        "User/Middleware/Utility/*.*"
-        "User/Middleware/Vofa/*.*"
-
-        "User/Module/Swerve_Motor/*.*"
-        "User/Module/Swerve_Motor/PowerControl/*.*"
-        "User/Module/Remote/*.*"
-        "User/Module/Fault_Monitor/*.*"
-
-        "User/Protocol/*.*"
-
-        "User/Task/*.*"
+        "User/Device/*.*"
+        "User/Module/*.*"
+        "User/Service/*.*"
         )
 
 set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/STM32F407IGHX_FLASH.ld)

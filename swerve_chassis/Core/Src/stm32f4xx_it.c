@@ -22,7 +22,7 @@
 #include "stm32f4xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "Fault_Monitor.h"
+#include "fault_monitor.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -93,7 +93,9 @@ void NMI_Handler(void)
 /**
   * @brief This function handles Hard fault interrupt.
   */
-/* USER CODE BEGIN HardFault_IRQn 0 */
+void HardFault_Handler(void)
+{
+  /* USER CODE BEGIN HardFault_IRQn 0 */
 void HardFault_Handler(void) __attribute__((naked));
 /* 纯 C 函数：从栈帧中提取崩溃地址，记录到 g_fault_record */
 void HardFault_C_Handler(uint32_t *hardfault_args)
@@ -103,10 +105,10 @@ void HardFault_C_Handler(uint32_t *hardfault_args)
   g_fault_record.crash_pc = hardfault_args[6];
   while (1);
 }
-/* USER CODE END HardFault_IRQn 0 */
-void HardFault_Handler(void)
-{
-  /* USER CODE BEGIN W1_HardFault_IRQn 0 */
+  /* USER CODE END HardFault_IRQn 0 */
+  while (1)
+  {
+    /* USER CODE BEGIN W1_HardFault_IRQn 0 */
   __asm volatile (
       "TST lr, #4 \n"
       "ITE EQ \n"
@@ -114,7 +116,8 @@ void HardFault_Handler(void)
       "MRSNE r0, PSP \n"
       "B HardFault_C_Handler \n"
   );
-  /* USER CODE END W1_HardFault_IRQn 0 */
+    /* USER CODE END W1_HardFault_IRQn 0 */
+  }
 }
 
 /**
@@ -283,7 +286,7 @@ void TIM2_IRQHandler(void)
 /**
   * @brief This function handles USART1 global interrupt.
   */
-__weak void USART1_IRQHandler(void)
+void USART1_IRQHandler(void)
 {
   /* USER CODE BEGIN USART1_IRQn 0 */
 

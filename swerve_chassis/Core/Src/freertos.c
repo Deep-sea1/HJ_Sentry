@@ -47,22 +47,17 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
-osThreadId USBTaskHandle;
-osThreadId DecodeTaskHandle;
-osThreadId CapTaskHandle;
 /* USER CODE END Variables */
 osThreadId defaultTaskHandle;
 osThreadId ChassisTaskHandle;
 osThreadId YawTaskHandle;
 osThreadId DetectTaskHandle;
-/* 底盘本地 IMU 和校准任务，用于自动模式世界角锁定 */
 osThreadId CalibrateTaskHandle;
-osThreadId ImuTaskHandle;
+osThreadId INSTaskHandle;
+osThreadId CapTaskHandle;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
-
-void Cap_Task(void const *argument);
 /* USER CODE END FunctionPrototypes */
 
 void StartDefaultTask(void const * argument);
@@ -70,7 +65,8 @@ void Chassis_Task(void const * argument);
 void Yaw_Task(void const * argument);
 void Detect_Task(void const * argument);
 void Calibrate_Task(void const * argument);
-void IMU_Task(void const * argument);
+void INS_Task(void const * argument);
+void Cap_Task(void const * argument);
 
 extern void MX_USB_DEVICE_Init(void);
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
@@ -90,10 +86,6 @@ void vApplicationGetIdleTaskMemory( StaticTask_t **ppxIdleTaskTCBBuffer, StackTy
     /* place for user code */
 }
 QueueHandle_t CDC_send_queue;
-extern void USB_Task(void const * argument);
-extern void Decode_Task(void const * arg);
-
-_Noreturn extern void can_decode_task(void const * argument);
 /* USER CODE END GET_IDLE_TASK_MEMORY */
 
 /**
@@ -141,17 +133,20 @@ void MX_FREERTOS_Init(void) {
   osThreadDef(DetectTask, Detect_Task, osPriorityIdle, 0, 128);
   DetectTaskHandle = osThreadCreate(osThread(DetectTask), NULL);
 
-  /* USER CODE BEGIN RTOS_THREADS */
-  /* add threads, ... */
-  /* 先启动校准任务加载/维护 gyro 零漂，再由 IMU 任务持续更新 AHRS yaw */
+  /* definition and creation of CalibrateTask */
   osThreadDef(CalibrateTask, Calibrate_Task, osPriorityNormal, 0, 512);
   CalibrateTaskHandle = osThreadCreate(osThread(CalibrateTask), NULL);
 
-  osThreadDef(ImuTask, IMU_Task, osPriorityIdle, 0, 512);
-  ImuTaskHandle = osThreadCreate(osThread(ImuTask), NULL);
+  /* definition and creation of INSTask */
+  osThreadDef(INSTask, INS_Task, osPriorityIdle, 0, 512);
+  INSTaskHandle = osThreadCreate(osThread(INSTask), NULL);
 
+  /* definition and creation of CapTask */
   osThreadDef(CapTask, Cap_Task, osPriorityHigh, 0, 256);
   CapTaskHandle = osThreadCreate(osThread(CapTask), NULL);
+
+  /* USER CODE BEGIN RTOS_THREADS */
+  /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
 
 }
@@ -248,22 +243,40 @@ __weak void Calibrate_Task(void const * argument)
   /* USER CODE END Calibrate_Task */
 }
 
-/* USER CODE BEGIN Header_IMU_Task */
+/* USER CODE BEGIN Header_INS_Task */
 /**
-* @brief Function implementing the ImuTask thread.
+* @brief Function implementing the INSTask thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END Header_IMU_Task */
-__weak void IMU_Task(void const * argument)
+/* USER CODE END Header_INS_Task */
+__weak void INS_Task(void const * argument)
 {
-  /* USER CODE BEGIN IMU_Task */
+  /* USER CODE BEGIN INS_Task */
   /* Infinite loop */
   for(;;)
   {
     osDelay(1);
   }
-  /* USER CODE END IMU_Task */
+  /* USER CODE END INS_Task */
+}
+
+/* USER CODE BEGIN Header_Cap_Task */
+/**
+* @brief Function implementing the CapTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Cap_Task */
+__weak void Cap_Task(void const * argument)
+{
+  /* USER CODE BEGIN Cap_Task */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END Cap_Task */
 }
 
 /* Private application code --------------------------------------------------*/
