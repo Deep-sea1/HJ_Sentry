@@ -5,6 +5,7 @@
 #include "fifo.h"
 #include "cmsis_os.h"
 #include "can_common.h"
+#include "detect.h"
 #include "host_protocol.h"
 
 /* ================================ 内部全貌声明 ============================ */
@@ -245,6 +246,7 @@ static uint16_t decode_data_solve(uint8_t *frame)
             auto_chassis_ctrl_t new_val;
             memcpy(&new_val, frame + index, sizeof(new_val));
             FORWARD_IF_CHANGED(nav_chassis_ctrl_can, new_val, last_auto_chassis_ctrl, auto_chassis_ctrl_t);
+            detect_handle(DETECT_HOST_RX);
             break;
         }
 
@@ -259,6 +261,7 @@ static uint16_t decode_data_solve(uint8_t *frame)
                 CANCommSend(nav_mode_ctrl_can, (uint8_t *)&new_val);
                 last_mode_ctrl_tx_tick = HAL_GetTick();
             }
+            detect_handle(DETECT_HOST_RX);
             break;
         }
 
@@ -273,6 +276,7 @@ static uint16_t decode_data_solve(uint8_t *frame)
                 CANCommSend(nav_posture_cmd_can, (uint8_t *)&new_val);
                 last_posture_cmd_tx_tick = HAL_GetTick();
             }
+            detect_handle(DETECT_HOST_RX);
             break;
         }
 
@@ -308,12 +312,14 @@ void decode_update(void)
     {
         memcpy(&new_target_info, CANCommGet(nav_target_info_rx), sizeof(target_info_t));
         encode_send_data(TARGET_INFO_CMD_ID, &new_target_info, sizeof(target_info_t));
+        detect_handle(DETECT_MINI_GIMBAL_RX);
     }
 
     if (nav_competition_info_rx->update_flag)
     {
         memcpy(&new_competition_info, CANCommGet(nav_competition_info_rx), sizeof(receive_competition_info));
         encode_send_data(RECEIVE_COMPETITION_INFO_CMD_ID, &new_competition_info, sizeof(receive_competition_info));
+        detect_handle(DETECT_MINI_GIMBAL_RX);
     }
 
     nav_can_periodic_forward();

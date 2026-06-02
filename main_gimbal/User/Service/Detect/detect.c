@@ -16,6 +16,14 @@ uint8_t get_detect_warning_level(void);
 static const detect_device_config_t detect_device_config[DETECT_DEVICE_LIST_LEN] = {
     [DETECT_IMU] = {
         .offline_threshold = 200,
+        .warning_level = 3,
+    },
+    [DETECT_HOST_RX] = {
+        .offline_threshold = 500,
+        .warning_level = 2,
+    },
+    [DETECT_MINI_GIMBAL_RX] = {
+        .offline_threshold = 200,
         .warning_level = 1,
     },
 };
@@ -114,6 +122,12 @@ static void offline_warning(uint8_t level)
             break;
         case 1:
             detect_led_rgb = Red;
+            break;
+        case 2:
+            detect_led_rgb = Orange;
+            break;
+        case 3:
+            detect_led_rgb = Yellow;
             break;
         default:
             detect_led_rgb = White;

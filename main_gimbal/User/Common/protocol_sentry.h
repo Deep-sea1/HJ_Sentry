@@ -40,7 +40,7 @@ typedef enum
     ROBOT_MODE_ID                   = 0x010A,
     SENTRY_POSTURE_CMD_ID           = 0x010B,
     TARGET_INFO_CMD_ID              = 0x010C,
-} data_cmd_id;
+} data_cmd_id_e;
 
 /* ================================ CAN 导航转发 ID ================================ */
 typedef enum

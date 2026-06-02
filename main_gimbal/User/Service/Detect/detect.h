@@ -26,7 +26,9 @@ typedef struct
 /* ================================ 设备枚举 =============================== */
 typedef enum
 {
-    DETECT_IMU = 0,
+    DETECT_IMU            = 0,
+    DETECT_HOST_RX        = 1,
+    DETECT_MINI_GIMBAL_RX = 2,
     DETECT_DEVICE_LIST_LEN,
 } detect_device_e;
 
