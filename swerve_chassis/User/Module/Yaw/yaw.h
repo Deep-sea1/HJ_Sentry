@@ -9,7 +9,7 @@
 #include "filter.h"
 #include "detect.h"
 #include "bsp_can.h"
-#include "chassis_task.h"
+#include "chassis.h"
 
 /* ================================= 宏定义 ================================= */
 #define GIMBAL_TASK_INIT_TIME  3000         // 大偏航任务启动延时

@@ -3,7 +3,7 @@
 #include "usart.h"
 #include "FreeRTOS.h"
 #include "task.h"
-#include "chassis_task.h"              // 获取 CHASSIS_BUFFER_SIZE 宏 (移植时替换)
+#include "chassis.h"                   // 获取 CHASSIS_BUFFER_SIZE 宏 (移植时替换)
 
 /* ============================== 全局变量 ================================ */
 

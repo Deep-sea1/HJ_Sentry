@@ -1,7 +1,7 @@
 #include "cap.h"
 #include "cmsis_os.h"
 #include "detect.h"
-#include "chassis_task.h"
+#include "chassis.h"
 
 /* ================================ 内部全貌声明 ============================ */
 static HAL_StatusTypeDef cap_can_control(float power_limit, uint8_t state);
