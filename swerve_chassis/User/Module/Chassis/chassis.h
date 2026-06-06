@@ -83,6 +83,5 @@ extern Chassis_t chassis;                   // 底盘主状态对象，供 CAN �
 /* ================================ 函数声明 ================================ */
 void chassis_init(void);                    // 底盘模块初始化
 void chassis_update(void);                  // 底盘模块单周期更新
-void Chassis_Update(void);                  // 兼容旧接口：底盘单周期更新
 
 #endif // SENTRY_CHASSIS_H
