@@ -10,8 +10,6 @@
 /** @brief 校准任务入口 */
 void Calibrate_Task(void const *pvParameters)
 {
-    (void)pvParameters;
-
     calibrate_init();
 
     while (1)

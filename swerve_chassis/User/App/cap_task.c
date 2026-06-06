@@ -8,8 +8,6 @@
  */
 void Cap_Task(void const *pvParameters)
 {
-    (void)pvParameters;
-
     vTaskDelay(CAP_TASK_INIT_TIME);
     cap_init();
 

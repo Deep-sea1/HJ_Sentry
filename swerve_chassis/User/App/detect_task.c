@@ -8,8 +8,6 @@
  */
 void Detect_Task(void const *pvParameters)
 {
-    (void)pvParameters;
-
     osDelay(DETECT_TASK_INIT_TIME);
     detect_init();
 

@@ -8,8 +8,6 @@
  */
 _Noreturn void Yaw_Task(void const *pvParameters)
 {
-    (void)pvParameters;
-
     vTaskDelay(GIMBAL_TASK_INIT_TIME);
     yaw_init();
 

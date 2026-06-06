@@ -8,8 +8,6 @@
  */
 void INS_Task(void const *pvParameters)
 {
-    (void)pvParameters;
-
     osDelay(INS_TASK_INIT_TIME);
     ins_init();
 
