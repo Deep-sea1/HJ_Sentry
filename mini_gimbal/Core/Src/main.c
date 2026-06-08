@@ -36,9 +36,9 @@
 #include "bsp_delay.h"
 #include "bsp_usart.h"
 #include "remote.h"
-#include "Referee_Task.h"
+#include "referee_task.h"
 #include "bsp_dwt.h"
-#include "Calibrate_Task.h"
+#include "calibrate.h"
 #include "DM_Motor.h"
 /* USER CODE END Includes */
 

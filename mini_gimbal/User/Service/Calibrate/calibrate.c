@@ -97,7 +97,7 @@
 
 /* =============================== 头文件包含 ============================== */
 
-#include "Calibrate_Task.h"
+#include "calibrate.h"
 #include "string.h"
 #include "cmsis_os.h"
 
@@ -107,8 +107,8 @@
 #include "bsp_rc.h"
 
 #include "remote.h"
-#include "IMU_Task.h"
-#include "MiniGimbal_Task.h"
+#include "ins.h"
+#include "mini_gimbal_task.h"
 
 /* ================================= 宏定义 =============================== */
 
@@ -217,56 +217,53 @@ static uint32_t calibrate_systemTick;
   * @param[in]      pvParameters: 任务参数，通常为NULL
   * @retval         none
   */
-void Calibrate_Task(void const *pvParameters)
+void calibrate_init(void)
+{
+    // 初始化校准遥控器指针
+    calibrate_RC = &rc_ctrl;
+}
+
+void calibrate_update(void)
 {
     static uint8_t i = 0;
 
-    // 初始化校准遥控器指针
-    calibrate_RC = &rc_ctrl;
+    // 检查遥控器指令是否触发校准
+    RC_cmd_to_calibrate();
 
-    while (1)
+    // 遍历校准传感器列表
+    for (i = 0; i < CALI_LIST_LENGHT; i++)
     {
-        // 检查遥控器指令是否触发校准
-        RC_cmd_to_calibrate();
-
-        // 遍历校准传感器列表
-        for (i = 0; i < CALI_LIST_LENGHT; i++)
+        // 检查当前传感器是否需要校准
+        if (cali_sensor[i].cali_cmd)
         {
-            // 检查当前传感器是否需要校准
-            if (cali_sensor[i].cali_cmd)
+            // 检查校准钩子函数是否存在
+            if (cali_sensor[i].cali_hook != NULL)
             {
-                // 检查校准钩子函数是否存在
-                if (cali_sensor[i].cali_hook != NULL)
+                // 执行校准钩子函数
+                if (cali_sensor[i].cali_hook(cali_sensor_buf[i], CALI_FUNC_CMD_ON))
                 {
-                    // 执行校准钩子函数
-                    if (cali_sensor[i].cali_hook(cali_sensor_buf[i], CALI_FUNC_CMD_ON))
-                    {
-                        // 校准完成，设置传感器名称
-                        cali_sensor[i].name[0] = cali_name[i][0];
-                        cali_sensor[i].name[1] = cali_name[i][1];
-                        cali_sensor[i].name[2] = cali_name[i][2];
+                    // 校准完成，设置传感器名称
+                    cali_sensor[i].name[0] = cali_name[i][0];
+                    cali_sensor[i].name[1] = cali_name[i][1];
+                    cali_sensor[i].name[2] = cali_name[i][2];
 
-                        // 标记校准完成 set 0x55
-                        cali_sensor[i].cali_done = CALIED_FLAG;
+                    // 标记校准完成 set 0x55
+                    cali_sensor[i].cali_done = CALIED_FLAG;
 
-                        // 清除校准指令
-                        cali_sensor[i].cali_cmd = 0;
+                    // 清除校准指令
+                    cali_sensor[i].cali_cmd = 0;
 
-                        // 写入校准数据
-                        cali_data_write();
-                    }
+                    // 写入校准数据
+                    cali_data_write();
                 }
             }
         }
-        // 延迟等待下一次校准检查
-        osDelay(CALIBRATE_CONTROL_TIME);
-#if INCLUDE_uxTaskGetStackHighWaterMark
-        // 获取任务栈空间使用情况
-        calibrate_task_stack = uxTaskGetStackHighWaterMark(NULL);
-#endif
     }
+#if INCLUDE_uxTaskGetStackHighWaterMark
+    // 获取任务栈空间使用情况
+    calibrate_task_stack = uxTaskGetStackHighWaterMark(NULL);
+#endif
 }
-
 
 /**
   * @brief          获取imu控制温度, 单位℃

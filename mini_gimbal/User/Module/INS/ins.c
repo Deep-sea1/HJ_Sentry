@@ -1,4 +1,4 @@
-#include "IMU_Task.h"
+#include "ins.h"
 #include "main.h"
 #include "cmsis_os.h"
 #include "bsp_imu_pwm.h"
@@ -6,7 +6,7 @@
 #include "BMI088driver.h"
 #include "PID.h"
 #include "AHRS.h"
-#include "Calibrate_Task.h"
+#include "calibrate.h"
 #include "External_IMU.h"
 
 /* ================================ 宏定义 ================================ */
@@ -81,11 +81,8 @@ fp32 INS_angle[3] = {0.0f, 0.0f, 0.0f};
 extern EXTERNAL_IMU External_IMU;
 
 /* IMU 主任务：完成传感器初始化、姿态解算与在线更新 */
-void IMU_Task(void const *pvParameters)
+void ins_init(void)
 {
-    /* 等待系统初始化完成后再启动 IMU 任务 */
-    osDelay(INS_TASK_INIT_TIME);
-
     /* 持续尝试初始化 BMI088，直到传感器准备就绪 */
     while (BMI088_init())
     {
@@ -119,87 +116,88 @@ void IMU_Task(void const *pvParameters)
     SPI1_DMA_init((uint32_t)gyro_dma_tx_buf, (uint32_t)gyro_dma_rx_buf, SPI_DMA_GYRO_LENGHT);
     imu_start_dma_flag = 1;
 
-    while (1)
-    {
-        // /*
-        //  * 当前工程通过写死零漂参数保证上电后的 Yaw 稳定性。
-        //  * 如果需要重新校准，先注释掉下面三行，再读取新的校准结果回填到这里。
-        //  */
-        // gyro_offset[0] = 0.000892;
-        // gyro_offset[1] = -0.001540;
-        // gyro_offset[2] = -0.000994;
-        //
-        // /* 等待一次 IMU 数据更新通知 */
-        // while (ulTaskNotifyTake(pdTRUE, portMAX_DELAY) != pdPASS)
-        // {
-        // }
-        //
-        // /* 解析 DMA 返回的陀螺仪数据 */
-        // if (gyro_update_flag & (1 << IMU_NOTIFY_SHFITS))
-        // {
-        //     gyro_update_flag &= ~(1 << IMU_NOTIFY_SHFITS);
-        //     BMI088_gyro_read_over(gyro_dma_rx_buf + BMI088_GYRO_RX_BUF_DATA_OFFSET, bmi088_real_data.gyro);
-        // }
-        //
-        // /* 解析 DMA 返回的加速度计数据 */
-        // if (accel_update_flag & (1 << IMU_UPDATE_SHFITS))
-        // {
-        //     accel_update_flag &= ~(1 << IMU_UPDATE_SHFITS);
-        //     BMI088_accel_read_over(
-        //         accel_dma_rx_buf + BMI088_ACCEL_RX_BUF_DATA_OFFSET,
-        //         bmi088_real_data.accel,
-        //         &bmi088_real_data.time);
-        // }
-        //
-        // /* 解析 DMA 返回的温度数据并执行温控 */
-        // if (accel_temp_update_flag & (1 << IMU_UPDATE_SHFITS))
-        // {
-        //     accel_temp_update_flag &= ~(1 << IMU_UPDATE_SHFITS);
-        //     BMI088_temperature_read_over(
-        //         accel_temp_dma_rx_buf + BMI088_ACCEL_RX_BUF_DATA_OFFSET,
-        //         &bmi088_real_data.temp);
-        //     imu_temp_control(bmi088_real_data.temp);
-        // }
-        //
-        // /* 更新校准后的 IMU 三轴数据 */
-        // imu_cali_slove(INS_gyro, INS_accel, INS_mag, &bmi088_real_data);
-        //
-        // /* 对加速度数据执行三阶低通滤波 */
-        // accel_fliter_1[0] = accel_fliter_2[0];
-        // accel_fliter_2[0] = accel_fliter_3[0];
-        // accel_fliter_3[0] =
-        //     accel_fliter_2[0] * fliter_num[0] +
-        //     accel_fliter_1[0] * fliter_num[1] +
-        //     INS_accel[0] * fliter_num[2];
-        //
-        // accel_fliter_1[1] = accel_fliter_2[1];
-        // accel_fliter_2[1] = accel_fliter_3[1];
-        // accel_fliter_3[1] =
-        //     accel_fliter_2[1] * fliter_num[0] +
-        //     accel_fliter_1[1] * fliter_num[1] +
-        //     INS_accel[1] * fliter_num[2];
-        //
-        // accel_fliter_1[2] = accel_fliter_2[2];
-        // accel_fliter_2[2] = accel_fliter_3[2];
-        // accel_fliter_3[2] =
-        //     accel_fliter_2[2] * fliter_num[0] +
-        //     accel_fliter_1[2] * fliter_num[1] +
-        //     INS_accel[2] * fliter_num[2];
-        //
-        // /* 更新四元数姿态解算结果 */
-        // AHRS_update(INS_quat, timing_time, INS_gyro, accel_fliter_3, INS_mag);
-        //
-        // /* 计算欧拉角并置位 IMU 完成标志 */
-        // get_angle(INS_quat, &INS_angle[0], &INS_angle[1], &INS_angle[2]);
-        INS_angle[0] = External_IMU.yaw;
-        INS_angle[1] = External_IMU.roll;//云台pitch
-        INS_angle[2] = External_IMU.pitch;//云台roll
-        INS_quat[0] = External_IMU.q0;
-        INS_quat[1] = External_IMU.q1;
-        INS_quat[2] = External_IMU.q2;
-        INS_quat[3] = External_IMU.q3;
-        imu_done_flag = 1;
-    }
+}
+
+void ins_update(void)
+{
+    // /*
+    //  * 当前工程通过写死零漂参数保证上电后的 Yaw 稳定性。
+    //  * 如果需要重新校准，先注释掉下面三行，再读取新的校准结果回填到这里。
+    //  */
+    // gyro_offset[0] = 0.000892;
+    // gyro_offset[1] = -0.001540;
+    // gyro_offset[2] = -0.000994;
+    //
+    // /* 等待一次 IMU 数据更新通知 */
+    // while (ulTaskNotifyTake(pdTRUE, portMAX_DELAY) != pdPASS)
+    // {
+    // }
+    //
+    // /* 解析 DMA 返回的陀螺仪数据 */
+    // if (gyro_update_flag & (1 << IMU_NOTIFY_SHFITS))
+    // {
+    //     gyro_update_flag &= ~(1 << IMU_NOTIFY_SHFITS);
+    //     BMI088_gyro_read_over(gyro_dma_rx_buf + BMI088_GYRO_RX_BUF_DATA_OFFSET, bmi088_real_data.gyro);
+    // }
+    //
+    // /* 解析 DMA 返回的加速度计数据 */
+    // if (accel_update_flag & (1 << IMU_UPDATE_SHFITS))
+    // {
+    //     accel_update_flag &= ~(1 << IMU_UPDATE_SHFITS);
+    //     BMI088_accel_read_over(
+    //         accel_dma_rx_buf + BMI088_ACCEL_RX_BUF_DATA_OFFSET,
+    //         bmi088_real_data.accel,
+    //         &bmi088_real_data.time);
+    // }
+    //
+    // /* 解析 DMA 返回的温度数据并执行温控 */
+    // if (accel_temp_update_flag & (1 << IMU_UPDATE_SHFITS))
+    // {
+    //     accel_temp_update_flag &= ~(1 << IMU_UPDATE_SHFITS);
+    //     BMI088_temperature_read_over(
+    //         accel_temp_dma_rx_buf + BMI088_ACCEL_RX_BUF_DATA_OFFSET,
+    //         &bmi088_real_data.temp);
+    //     imu_temp_control(bmi088_real_data.temp);
+    // }
+    //
+    // /* 更新校准后的 IMU 三轴数据 */
+    // imu_cali_slove(INS_gyro, INS_accel, INS_mag, &bmi088_real_data);
+    //
+    // /* 对加速度数据执行三阶低通滤波 */
+    // accel_fliter_1[0] = accel_fliter_2[0];
+    // accel_fliter_2[0] = accel_fliter_3[0];
+    // accel_fliter_3[0] =
+    //     accel_fliter_2[0] * fliter_num[0] +
+    //     accel_fliter_1[0] * fliter_num[1] +
+    //     INS_accel[0] * fliter_num[2];
+    //
+    // accel_fliter_1[1] = accel_fliter_2[1];
+    // accel_fliter_2[1] = accel_fliter_3[1];
+    // accel_fliter_3[1] =
+    //     accel_fliter_2[1] * fliter_num[0] +
+    //     accel_fliter_1[1] * fliter_num[1] +
+    //     INS_accel[1] * fliter_num[2];
+    //
+    // accel_fliter_1[2] = accel_fliter_2[2];
+    // accel_fliter_2[2] = accel_fliter_3[2];
+    // accel_fliter_3[2] =
+    //     accel_fliter_2[2] * fliter_num[0] +
+    //     accel_fliter_1[2] * fliter_num[1] +
+    //     INS_accel[2] * fliter_num[2];
+    //
+    // /* 更新四元数姿态解算结果 */
+    // AHRS_update(INS_quat, timing_time, INS_gyro, accel_fliter_3, INS_mag);
+    //
+    // /* 计算欧拉角并置位 IMU 完成标志 */
+    // get_angle(INS_quat, &INS_angle[0], &INS_angle[1], &INS_angle[2]);
+    INS_angle[0] = External_IMU.yaw;
+    INS_angle[1] = External_IMU.roll;//云台pitch
+    INS_angle[2] = External_IMU.pitch;//云台roll
+    INS_quat[0] = External_IMU.q0;
+    INS_quat[1] = External_IMU.q1;
+    INS_quat[2] = External_IMU.q2;
+    INS_quat[3] = External_IMU.q3;
+    imu_done_flag = 1;
 }
 
 /* IMU 数据校准：根据安装矩阵完成坐标变换并叠加零漂补偿 */

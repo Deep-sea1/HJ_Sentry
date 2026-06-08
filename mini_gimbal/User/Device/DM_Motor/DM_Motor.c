@@ -1,8 +1,8 @@
 #include "DM_Motor.h"
 #include "user_lib.h"
-#include "Detect_Task.h"
+#include "detect.h"
 #include "bsp_can.h"
-#include "MiniGimbal_Task.h"
+#include "mini_gimbal_task.h"
 
 /*============================ 宏定义 ============================*/
 /* 小云台Pitch电机参数范围 */

@@ -5,8 +5,8 @@
 #include "task.h"
 #include "remote.h"
 #include "bsp_rc.h"
-#include "MiniGimbal_Task.h"
-#include "Referee_Task.h"
+#include "mini_gimbal_task.h"
+#include "referee_task.h"
 
 System_Fault_Record_t g_fault_record = {0};
 

@@ -65,6 +65,7 @@ include_directories(Core/Inc
         USB_DEVICE/App
         USB_DEVICE/Target
 
+        User/App
 
         User/BSP/adc
         User/BSP/buzzer
@@ -84,23 +85,29 @@ include_directories(Core/Inc
 
         User/Common
 
-        User/Device/DM_Motor
-        User/Device/Hardware_Interface
         User/Device/BMI088
+        User/Device/DM_Motor
+        User/Device/External_IMU
+        User/Device/Hardware_Interface
+        User/Device/Referee
+        User/Device/Remote
 
-        User/Middleware/Alogorithm
-        User/Middleware/Controller
-        User/Middleware/Utility
-        User/Middleware/Vofa
+        User/Algorithm/AHRS
+        User/Algorithm/Filter
+        User/Algorithm/Math
+        User/Algorithm/PID
+        User/Algorithm/Ramp
 
+        User/Module/INS
         User/Module/Launcher
-        User/Module/Fault_Monitor
-        User/Module/Remote
-        User/Module/External_IMU
+        User/Module/MiniGimbal
 
-        User/Protocol
-
-        User/Task
+        User/Service/CAN
+        User/Service/Calibrate
+        User/Service/Debug
+        User/Service/Detect
+        User/Service/Protocol
+        User/Service/Support
         )
 
 
@@ -112,16 +119,13 @@ file(GLOB_RECURSE SOURCES
         "Middlewares/*.*"
         "USB_DEVICE/*.*"
 
+        "User/App/*.*"
         "User/BSP/*.*"
         "User/Common/*.*"
         "User/Device/*.*"
-        "User/Middleware/*.*"
-        "User/Module/Launcher/*.*"
-        "User/Module/Fault_Monitor/*.*"
-        "User/Module/Remote/*.*"
-        "User/Module/External_IMU/*.*"
-        "User/Protocol/*.*"
-        "User/Task/*.*"
+        "User/Algorithm/*.*"
+        "User/Module/*.*"
+        "User/Service/*.*"
         )
 
 set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/STM32F407IGHX_FLASH.ld)

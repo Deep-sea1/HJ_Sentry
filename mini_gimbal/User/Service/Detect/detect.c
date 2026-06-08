@@ -1,10 +1,7 @@
-#include "Detect_Task.h"
+#include "detect.h"
 #include "cmsis_os.h"
 #include "bsp_led.h"
 #include "FreeRTOS.h"
-
-/* ================================ 宏定义 =============================== */
-#define DETECT_TASK_INIT_TIME  (8000)                         // 任务初始化延时 (ms)
 
 /* ============================== 主数据结构 ============================== */
 detect_device_t detect_list[DETECT_DEVICE_LIST_LEN];          // 设备检测列表
@@ -55,9 +52,8 @@ void Offline_Warning(uint8_t warning_level)
  * @brief 设备离线检测任务
  * @note   循环检测各设备在线状态并更新LED指示
  */
-_Noreturn void Detect_Task(void const*pvParameters){
-    vTaskDelay(DETECT_TASK_INIT_TIME);                               // 任务初始化延时
-
+void detect_init(void)
+{
     Detect_Init(DETECT_AUTO_AIM, 200, 1);             // 自瞄 - 警告等级1
     Detect_Init(DETECT_AUTO_CHASSIS_CTRL, 200, 1);    // 上位机底盘控制 - 警告等级1
     Detect_Init(DETECT_YAW_CTRL, 200, 1);             // 上位机大Yaw指令 - 警告等级1
@@ -73,22 +69,23 @@ _Noreturn void Detect_Task(void const*pvParameters){
     Detect_Init(DETECT_LAUNCHER_2006_TRIGGER, 200,5);
 
     Detect_Init(DETECT_REMOTE, 100, 6);               // 遥控器 - 警告等级6
-
-    while(1){
-        warning_level = 0 ;                                                     // 重置计数器、警告等级
-
-        for(uint8_t i = 0; i < DETECT_DEVICE_LIST_LEN; i++)                     // 遍历检测所有设备
-        {
-            if((HAL_GetTick() - detect_list[i].last_online_time)
-                > detect_list[i].offline_threshold)
-            {
-                detect_list[i].status = OFFLINE;                                // 标记为离线
-                warning_level = detect_list[i].warning_level >= warning_level ? // 更新最高警告等级 （取最大值）
-                            detect_list[i].warning_level : warning_level;
-            }
-            else {detect_list[i].status = ONLINE;}                              // 标记为在线
-        }
-        Offline_Warning(warning_level);                                         // LED提示
-        vTaskDelay(40);                                                         // 任务周期40ms
-    }
 }
+
+void detect_update(void)
+{
+    warning_level = 0 ;                                                     // 重置计数器、警告等级
+
+    for(uint8_t i = 0; i < DETECT_DEVICE_LIST_LEN; i++)                     // 遍历检测所有设备
+    {
+        if((HAL_GetTick() - detect_list[i].last_online_time)
+            > detect_list[i].offline_threshold)
+        {
+            detect_list[i].status = OFFLINE;                                // 标记为离线
+            warning_level = detect_list[i].warning_level >= warning_level ? // 更新最高警告等级 （取最大值）
+                        detect_list[i].warning_level : warning_level;
+        }
+        else {detect_list[i].status = ONLINE;}                              // 标记为在线
+    }
+    Offline_Warning(warning_level);                                         // LED提示
+}
+

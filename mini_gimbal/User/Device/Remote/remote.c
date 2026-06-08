@@ -1,7 +1,7 @@
 #include "remote.h"
 #include "main.h"
 #include "bsp_usart.h"
-#include "Detect_Task.h"
+#include "detect.h"
 #include "string.h"
 #include "cmsis_os.h"
 #include "user_lib.h"

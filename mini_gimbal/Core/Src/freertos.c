@@ -26,7 +26,13 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "queue.h"
-#include "MiniGimbal_Task.h"
+#include "mini_gimbal_task.h"
+#include "calibrate_task.h"
+#include "ins_task.h"
+#include "detect_task.h"
+#include "referee_task.h"
+#include "usb_task.h"
+#include "decode_task.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/

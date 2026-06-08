@@ -241,16 +241,7 @@ extern int8_t get_control_temperature(void);
   */
 extern void get_flash_latitude(float *latitude);
 
-/**
-  * @brief          calibrate task, created by main function
-  * @param[in]      pvParameters: null
-  * @retval         none
-  */
-/**
-  * @brief          校准任务，由main函数创建
-  * @param[in]      pvParameters: 空
-  * @retval         none
-  */
-extern void Calibrate_Task(void const *pvParameters);
+void calibrate_init(void);
+void calibrate_update(void);
 
 #endif

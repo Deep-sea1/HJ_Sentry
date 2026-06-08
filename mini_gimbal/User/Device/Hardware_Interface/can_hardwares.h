@@ -3,7 +3,7 @@
 
 /*============================ 头文件包含 ============================*/
 #include "can_common.h"
-#include "MiniGimbal_Task.h"
+#include "mini_gimbal_task.h"
 
 /*============================ 外部变量声明 ============================*/
 extern Mini_Gimbal_t minigimbal;

@@ -22,7 +22,7 @@
 #include "stm32f4xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "MiniGimbal_Task.h"
+#include "mini_gimbal_task.h"
 #include "Fault_Monitor.h"
 /* USER CODE END Includes */
 

@@ -47,8 +47,9 @@ typedef struct
 } Eulr_t;
 
 /* ================================ 接口声明 ================================ */
-/* IMU 主任务：完成 BMI088 初始化、姿态解算与数据更新 */
-extern void INS_Task(void const *pvParameters);
+/* INS 模块：完成 BMI088 初始化、姿态解算与数据更新 */
+void ins_init(void);
+void ins_update(void);
 
 /* 陀螺仪标定接口：输出比例与零漂标定结果 */
 extern void INS_cali_gyro(fp32 cali_scale[3], fp32 cali_offset[3], uint16_t *time_count);

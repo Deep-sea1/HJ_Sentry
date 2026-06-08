@@ -1,10 +1,10 @@
-#include "MiniGimbal_Task.h"
+#include "mini_gimbal_task.h"
 #include <math.h>
 #include "filter.h"
 #include "can_common.h"
-#include "Decode_Task.h"
+#include "decode.h"
 #include "Patrol_Config.h"
-#include "Detect_Task.h"
+#include "detect.h"
 #include "bsp_buzzer.h"
 #include "packet.h"
 #include "bsp_usart.h"

@@ -4,8 +4,11 @@
 #include "Struct_Typedef.h"
 
 /* ================================ 接口声明 ================================ */
-/* 协议解析任务：轮询 FIFO 并解析上位机数据帧 */
-extern void Decode_Task(void const *arg);
+#define DECODE_TASK_PERIOD_TIME 1
+
+/* 协议解析服务：初始化并轮询 FIFO 解析上位机数据帧 */
+void decode_init(void);
+void decode_update(void);
 
 /* USB 接收回调：将接收到的字节流写入解析 FIFO */
 extern void usb_receiver(uint8_t *buf, uint32_t len);

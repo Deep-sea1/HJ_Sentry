@@ -1,10 +1,10 @@
-#include "Referee_Task.h"
+#include "referee_task.h"
 #include "string.h"
 #include "CRC8_CRC16.h"
 #include "bsp_usart.h"
 #include "cmsis_os.h"
 #include <stdlib.h>
-#include "Detect_Task.h"
+#include "detect.h"
 #include "packet.h"
 #include "Protocol_Sentry.h"
 #include "can_common.h"

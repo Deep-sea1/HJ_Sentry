@@ -1,11 +1,11 @@
-#include "Decode_Task.h"
+#include "decode.h"
 #include "string.h"
 #include "CRC8_CRC16.h"
 #include "Protocol_Sentry.h"
 #include "can_common.h"
 #include "fifo.h"
 #include "cmsis_os.h"
-#include "Detect_Task.h"
+#include "detect.h"
 #include "usart.h"
 #include "user_lib.h"
 #include <stdlib.h>
@@ -13,9 +13,9 @@
 #define BOARD_CAN2_TX_PERIOD_MS 20U
 
 /* ================================ 函数前置声明 ================================ */
-void usb_fifo_init(void);
-void decode_unpack_fifo_data(void);
-uint16_t decode_data_solve(uint8_t *frame);
+static void usb_fifo_init(void);
+static void decode_unpack_fifo_data(void);
+static uint16_t decode_data_solve(uint8_t *frame);
 void encode_send_data(uint16_t cmd_id, void *buf, uint16_t len);
 
 /* ================================ 外部变量 ================================ */
@@ -58,7 +58,7 @@ void uart_send_data(uint8_t *buf, uint16_t len, uint8_t id)
 }
 
 /* 协议解析任务：轮询 FIFO 并解析自瞄上位机数据帧 */
-void Decode_Task(void const *arg)
+void decode_init(void)
 {
     CANComm_Init_Config_s posture_cmd_config = {
         .can_handle = &hcan2,
@@ -70,18 +70,17 @@ void Decode_Task(void const *arg)
 
     usb_fifo_init();
     nav_posture_cmd_can = CANCommInit(&posture_cmd_config);
+}
 
-    while (1)
-    {
-        portENTER_CRITICAL();
-        decode_unpack_fifo_data();
-        portEXIT_CRITICAL();
-        osDelay(1);
-    }
+void decode_update(void)
+{
+    portENTER_CRITICAL();
+    decode_unpack_fifo_data();
+    portEXIT_CRITICAL();
 }
 
 /* USB FIFO 初始化：创建用于协议解包的环形缓冲区 */
-void usb_fifo_init(void)
+static void usb_fifo_init(void)
 {
     fifo_s_init(&usb_fifo, usb_fifo_buf, 512);
 }
@@ -93,7 +92,7 @@ void usb_receiver(uint8_t *buf, uint32_t len)
 }
 
 /* FIFO 解包流程：按状态机逐字节恢复完整协议帧 */
-void decode_unpack_fifo_data(void)
+static void decode_unpack_fifo_data(void)
 {
     uint8_t byte = 0;
     uint8_t sof = HEADER_SOF;
@@ -211,7 +210,7 @@ void decode_unpack_fifo_data(void)
 }
 
 /* 协议解析：处理自瞄视觉控制命令和大 Yaw 定点控制命令 */
-uint16_t decode_data_solve(uint8_t *frame)
+static uint16_t decode_data_solve(uint8_t *frame)
 {
     uint8_t index = 0;
     uint16_t cmd_id = 0;

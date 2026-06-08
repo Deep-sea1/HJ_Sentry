@@ -8,6 +8,8 @@
 /* ================================ 宏定义 ================================ */
 #define ONLINE   1                                                   // 在线状态
 #define OFFLINE  0                                                   // 离线状态
+#define DETECT_TASK_INIT_TIME    (8000)                              // 任务初始化延时 (ms)
+#define DETECT_TASK_PERIOD_TIME  (40)                                // 任务周期 (ms)
 
 /* ============================== 结构体定义 ============================== */
 typedef struct {
@@ -55,7 +57,8 @@ typedef enum
 extern detect_device_t detect_list[DETECT_DEVICE_LIST_LEN];         // 设备检测列表
 
 /* =============================== 函数声明 =============================== */
-_Noreturn void Detect_Task(void const*pvParameters);                // 设备离线检测任务
+void detect_init(void);                                           // 初始化设备离线检测
+void detect_update(void);                                         // 更新设备离线状态
 void Detect_Handle(uint8_t index);                                  // 更新设备在线时间戳
 uint8_t Get_Detect_Status(uint8_t index);                           // 获取设备在线状态
 

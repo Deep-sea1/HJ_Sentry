@@ -1,6 +1,6 @@
 #include "bsp_can.h"
 #include "FreeRTOS.h"
-#include "Detect_Task.h"
+#include "detect.h"
 #include "can_hardwares.h"
 #include "../../Module/Launcher/launcher.h"
 

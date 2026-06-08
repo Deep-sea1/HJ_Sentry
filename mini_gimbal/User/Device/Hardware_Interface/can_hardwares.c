@@ -10,8 +10,8 @@
 #include "string.h"
 #include "launcher.h"
 #include "can_common.h"
-#include "IMU_Task.h"
-#include "MiniGimbal_Task.h"
+#include "ins.h"
+#include "mini_gimbal_task.h"
 #include "External_IMU.h"
 
 /*============================ 澶栭儴鍙橀噺 ============================*/
