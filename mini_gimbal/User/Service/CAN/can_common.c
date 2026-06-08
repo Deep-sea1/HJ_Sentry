@@ -6,7 +6,7 @@
 #include "can_common.h"
 #include "memory.h"
 #include "stdlib.h"
-#include "CRC8_CRC16.h"
+#include "crc8_crc16.h"
 #include "can_hardwares.h"
 
 /*******************************************************************************

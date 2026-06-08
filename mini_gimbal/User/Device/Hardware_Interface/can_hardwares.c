@@ -12,7 +12,7 @@
 #include "can_common.h"
 #include "ins.h"
 #include "mini_gimbal_task.h"
-#include "External_IMU.h"
+#include "external_imu.h"
 
 /*============================ 澶栭儴鍙橀噺 ============================*/
 extern CAN_HandleTypeDef hcan1;

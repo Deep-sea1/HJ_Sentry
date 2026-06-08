@@ -1,7 +1,7 @@
 #ifndef OSX_PROJECT_DECODE_H
 #define OSX_PROJECT_DECODE_H
 
-#include "Struct_Typedef.h"
+#include "struct_typedef.h"
 
 /* ================================ 接口声明 ================================ */
 #define DECODE_TASK_PERIOD_TIME 1
@@ -20,7 +20,7 @@ extern uint16_t referee_data_solve(uint8_t *frame);
 extern void uart_send_data(uint8_t *buf, uint16_t len, uint8_t id);
 
 /* 大 Yaw 定点控制数据与待处理标志（由 Decode_Task 写入，MiniGimbal_Task 消费） */
-#include "Protocol_Sentry.h"
+#include "protocol_sentry.h"
 extern main_yaw_ctrl_t main_yaw_ctrl;
 extern volatile uint8_t main_yaw_ctrl_pending;
 

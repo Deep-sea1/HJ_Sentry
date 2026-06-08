@@ -1,6 +1,6 @@
 #ifndef BSP_DELAY_H
 #define BSP_DELAY_H
-#include "Struct_Typedef.h"
+#include "struct_typedef.h"
 
 extern void delay_init(void);
 extern void delay_us(uint16_t nus);

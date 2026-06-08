@@ -6,7 +6,7 @@
 #define DEMO1_AHRS_H
 
 
-#include "AHRS_MiddleWare.h"
+#include "ahrs_middleware.h"
 
 
 
@@ -15,57 +15,57 @@
 #define twoKiDef	(2.0f * 0.0f)	// 2 * integral gain
 
  /**
-  * @brief          ¸ù¾İ¼ÓËÙ¶ÈµÄÊı¾İ£¬´ÅÁ¦¼ÆµÄÊı¾İ½øĞĞËÄÔªÊı³õÊ¼»¯
-  * @param[in]      ĞèÒª³õÊ¼»¯µÄËÄÔªÊıÊı×é
-  * @param[in]      ÓÃÓÚ³õÊ¼»¯µÄ¼ÓËÙ¶È¼Æ,(x,y,z)²»Îª¿Õ µ¥Î» m/s2
-  * @param[in]      ÓÃÓÚ³õÊ¼»¯µÄ´ÅÁ¦¼Æ¼Æ,(x,y,z)²»Îª¿Õ µ¥Î» uT
-  * @retval         ·µ»Ø¿Õ
+  * @brief          İ¼Ù¶Èµİ£Æµİ½ÔªÊ¼
+  * @param[in]      ÒªÊ¼Ôª
+  * @param[in]      Ú³Ê¼Ä¼Ù¶È¼,(x,y,z)Îª Î» m/s2
+  * @param[in]      Ú³Ê¼Ä´Æ¼,(x,y,z)Îª Î» uT
+  * @retval         Ø¿
   */
 extern void AHRS_init(fp32 quat[4], const fp32 accel[3], const fp32 mag[3]);
 
 /**
-  * @brief          ¸ù¾İÍÓÂİÒÇµÄÊı¾İ£¬¼ÓËÙ¶ÈµÄÊı¾İ£¬´ÅÁ¦¼ÆµÄÊı¾İ½øĞĞËÄÔªÊı¸üĞÂ
-  * @param[in]      ĞèÒª¸üĞÂµÄËÄÔªÊıÊı×é
-  * @param[in]      ¸üĞÂ¶¨Ê±Ê±¼ä£¬¹Ì¶¨¶¨Ê±µ÷ÓÃ£¬ÀıÈç1000Hz£¬´«ÈëµÄÊı¾İÎª0.001f,
-  * @param[in]      ÓÃÓÚ¸üĞÂµÄÍÓÂİÒÇÊı¾İ,Êı×éË³Ğò(x,y,z) µ¥Î» rad
-  * @param[in]      ÓÃÓÚ³õÊ¼»¯µÄ¼ÓËÙ¶ÈÊı¾İ,Êı×éË³Ğò(x,y,z) µ¥Î» m/s2
-  * @param[in]      ÓÃÓÚ³õÊ¼»¯µÄ´ÅÁ¦¼ÆÊı¾İ,Êı×éË³Ğò(x,y,z) µ¥Î» uT
-  * @retval         1:¸üĞÂ³É¹¦, 0:¸üĞÂÊ§°Ü
+  * @brief          Çµİ£Ù¶Èµİ£Æµİ½Ôª
+  * @param[in]      ÒªÂµÔª
+  * @param[in]      Â¶Ê±Ê±ä£¬Ì¶Ê±Ã£1000HzÎª0.001f,
+  * @param[in]      Ú¸Âµ,Ë³(x,y,z) Î» rad
+  * @param[in]      Ú³Ê¼Ä¼Ù¶,Ë³(x,y,z) Î» m/s2
+  * @param[in]      Ú³Ê¼Ä´,Ë³(x,y,z) Î» uT
+  * @retval         1:Â³É¹, 0:Ê§
   */
 extern bool_t AHRS_update(fp32 quat[4],  fp32 timing_time,  fp32 gyro[3],  fp32 accel[3],  fp32 mag[3]);
 
 /**
-  * @brief          ¸ù¾İËÄÔªÊı´óĞ¡¼ÆËã¶ÔÓ¦µÄÅ·À­½ÇÆ«º½yaw
-  * @param[in]      ËÄÔªÊıÊı×é£¬²»ÎªNULL
-  * @retval         ·µ»ØµÄÆ«º½½Çyaw µ¥Î» rad
+  * @brief          ÔªĞ¡Ó¦Å·Æ«yaw
+  * @param[in]      Ôªé£¬ÎªNULL
+  * @retval         ØµÆ«yaw Î» rad
   */
 extern fp32 get_yaw(const fp32 quat[4]);
 
 /**
-  * @brief          ¸ù¾İËÄÔªÊı´óĞ¡¼ÆËã¶ÔÓ¦µÄÅ·À­½Ç¸©Ñö½Ç pitch
-  * @param[in]      ËÄÔªÊıÊı×é£¬²»ÎªNULL
-  * @retval         ·µ»ØµÄ¸©Ñö½Ç pitch µ¥Î» rad
+  * @brief          ÔªĞ¡Ó¦Å·Ç¸ pitch
+  * @param[in]      Ôªé£¬ÎªNULL
+  * @retval         ØµÄ¸ pitch Î» rad
   */
 extern fp32 get_pitch(const fp32 quat[4]);
 /**
-  * @brief          ¸ù¾İËÄÔªÊı´óĞ¡¼ÆËã¶ÔÓ¦µÄÅ·À­½Çºá¹ö½Ç roll
-  * @param[in]      ËÄÔªÊıÊı×é£¬²»ÎªNULL
-  * @retval         ·µ»ØµÄºá¹ö½Ç roll µ¥Î» rad
+  * @brief          ÔªĞ¡Ó¦Å·Çº roll
+  * @param[in]      Ôªé£¬ÎªNULL
+  * @retval         ØµÄº roll Î» rad
   */
 extern fp32 get_roll(const fp32 quat[4]);
 
 /**
-  * @brief          ¸ù¾İËÄÔªÊı´óĞ¡¼ÆËã¶ÔÓ¦µÄÅ·À­½Çyaw£¬pitch£¬roll
-  * @param[in]      ËÄÔªÊıÊı×é£¬²»ÎªNULL
-  * @param[in]      ·µ»ØµÄÆ«º½½Çyaw µ¥Î» rad
-  * @param[in]      ·µ»ØµÄ¸©Ñö½Çpitch  µ¥Î» rad
-  * @param[in]      ·µ»ØµÄºá¹ö½Çroll µ¥Î» rad
+  * @brief          ÔªĞ¡Ó¦Å·yawpitchroll
+  * @param[in]      Ôªé£¬ÎªNULL
+  * @param[in]      ØµÆ«yaw Î» rad
+  * @param[in]      ØµÄ¸pitch  Î» rad
+  * @param[in]      ØµÄºroll Î» rad
   */
 extern void get_angle(const fp32 quat[4], fp32 *yaw, fp32 *pitch, fp32 *roll);
 /**
-  * @brief          ·µ»Øµ±Ç°µÄÖØÁ¦¼ÓËÙ¶È
-  * @param[in]      ¿Õ
-  * @retval         ·µ»ØÖØÁ¦¼ÓËÙ¶È µ¥Î» m/s2
+  * @brief          ØµÇ°Ù¶
+  * @param[in]
+  * @retval         Ù¶ Î» m/s2
   */
 extern fp32 get_carrier_gravity(void);
 

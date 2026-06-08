@@ -2,7 +2,7 @@
 // Created by star on 2026/4/28.
 //
 
-#include "External_IMU.h"
+#include "external_imu.h"
 
 #include <math.h>
 #include <stdbool.h>

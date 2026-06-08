@@ -4,7 +4,7 @@
 
 #ifndef DEMO1_RAMP_H
 #define DEMO1_RAMP_H
-#include "Struct_Typedef.h"
+#include "struct_typedef.h"
 
 typedef  struct
 {

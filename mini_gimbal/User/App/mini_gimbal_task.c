@@ -3,13 +3,13 @@
 #include "filter.h"
 #include "can_common.h"
 #include "decode.h"
-#include "Patrol_Config.h"
+#include "patrol_config.h"
 #include "detect.h"
 #include "bsp_buzzer.h"
 #include "packet.h"
 #include "bsp_usart.h"
-#include "CRC8_CRC16.h"
-#include "Protocol_Sentry.h"
+#include "crc8_crc16.h"
+#include "protocol_sentry.h"
 
 #define BOARD_CAN2_TX_PERIOD_MS 4U
 
@@ -829,13 +829,13 @@ static void Mini_Gimbal_Info_Update(void)
 void Device_Offline_Handle(void)
 {
     /* 遥控离线时直接失�?*/
-    // if (Get_Detect_Status(DETECT_REMOTE) == OFFLINE)
+    // if (get_detect_status(DETECT_REMOTE) == OFFLINE)
     // {
     //     minigimbal.mode = MINI_GIMBAL_RELAX;
     // }
 
     /* 自瞄离线时清空视觉控制量 */
-    if (Get_Detect_Status(DETECT_AUTO_AIM) == OFFLINE)
+    if (get_detect_status(DETECT_AUTO_AIM) == OFFLINE)
     {
         gimbal_ctrl.pitch = 0;
         gimbal_ctrl.yaw = 0;
@@ -846,15 +846,15 @@ void Device_Offline_Handle(void)
     }
 
     /* 自动底盘离线时清空自动速度目标 */
-    if (Get_Detect_Status(DETECT_AUTO_CHASSIS_CTRL) == OFFLINE)
+    if (get_detect_status(DETECT_AUTO_CHASSIS_CTRL) == OFFLINE)
     {
         auto_chassis_ctrl.vx = 0;
         auto_chassis_ctrl.vy = 0;
     }
 
     /* 小云台电机离线时退回失能模�?*/
-    if (Get_Detect_Status(DETECT_MINI_GIMBAL_PITCH) == OFFLINE ||
-        Get_Detect_Status(DETECT_MINI_GIMBAL_YAW) == OFFLINE)
+    if (get_detect_status(DETECT_MINI_GIMBAL_PITCH) == OFFLINE ||
+        get_detect_status(DETECT_MINI_GIMBAL_YAW) == OFFLINE)
     {
         minigimbal.last_mode = MINI_GIMBAL_RELAX;
         minigimbal.mode = MINI_GIMBAL_RELAX;
@@ -867,7 +867,7 @@ static void Nav_Forward_Update(void)
     if (nav_chassis_ctrl_rx->update_flag)
     {
         memcpy(&auto_chassis_ctrl, CANCommGet(nav_chassis_ctrl_rx), sizeof(auto_chassis_ctrl_t));
-        Detect_Handle(DETECT_AUTO_CHASSIS_CTRL);
+        detect_handle(DETECT_AUTO_CHASSIS_CTRL);
     }
 
     if (nav_mode_ctrl_rx->update_flag)

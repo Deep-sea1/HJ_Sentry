@@ -1,16 +1,16 @@
 //
 // Created by xhuanc on 2021/11/14.
 //
-#include "AHRS_MiddleWare.h"
-#include "AHRS.h"
+#include "ahrs_middleware.h"
+#include "ahrs.h"
 #include "arm_math.h"
 #include "main.h"
 
 /**
- * @brief          ÓÃÓÚ»ñÈ¡µ±Ç°¸ß¶È
+ * @brief          Ú»È¡Ç°ß¶
  * @author         RM
- * @param[in]      ¸ß¶ÈµÄÖ¸Õë£¬fp32
- * @retval         ·µ»Ø¿Õ
+ * @param[in]      ß¶ÈµÖ¸ë£¬fp32
+ * @retval         Ø¿
  */
 
 void AHRS_get_height(fp32* high)
@@ -22,10 +22,10 @@ void AHRS_get_height(fp32* high)
 }
 
 /**
- * @brief          ÓÃÓÚ»ñÈ¡µ±Ç°Î³¶È
+ * @brief          Ú»È¡Ç°Î³
  * @author         RM
- * @param[in]      Î³¶ÈµÄÖ¸Õë£¬fp32
- * @retval         ·µ»Ø¿Õ
+ * @param[in]      Î³ÈµÖ¸ë£¬fp32
+ * @retval         Ø¿
  */
 
 void AHRS_get_latitude(fp32* latitude)
@@ -37,10 +37,10 @@ void AHRS_get_latitude(fp32* latitude)
 }
 
 /**
- * @brief          ¿ìËÙ¿ª·½º¯Êı£¬
+ * @brief          Ù¿
  * @author         RM
- * @param[in]      ÊäÈëĞèÒª¿ª·½µÄ¸¡µãÊı£¬fp32
- * @retval         ·µ»Ø1/sqrt ¿ª·½ºóµÄµ¹Êı
+ * @param[in]      ÒªÄ¸fp32
+ * @retval         1/sqrt Äµ
  */
 
 fp32 AHRS_invSqrt(fp32 num)
@@ -58,10 +58,10 @@ fp32 AHRS_invSqrt(fp32 num)
 }
 
 /**
- * @brief          sinº¯Êı
+ * @brief          sin
  * @author         RM
- * @param[in]      ½Ç¶È µ¥Î» rad
- * @retval         ·µ»Ø¶ÔÓ¦½Ç¶ÈµÄsinÖµ
+ * @param[in]      Ç¶ Î» rad
+ * @retval         Ø¶Ó¦Ç¶ÈµsinÖµ
  */
 
 fp32 AHRS_sinf(fp32 angle)
@@ -69,10 +69,10 @@ fp32 AHRS_sinf(fp32 angle)
     return arm_sin_f32(angle);
 }
 /**
- * @brief          cosº¯Êı
+ * @brief          cos
  * @author         RM
- * @param[in]      ½Ç¶È µ¥Î» rad
- * @retval         ·µ»Ø¶ÔÓ¦½Ç¶ÈµÄcosÖµ
+ * @param[in]      Ç¶ Î» rad
+ * @retval         Ø¶Ó¦Ç¶ÈµcosÖµ
  */
 
 fp32 AHRS_cosf(fp32 angle)
@@ -81,10 +81,10 @@ fp32 AHRS_cosf(fp32 angle)
 }
 
 /**
- * @brief          tanº¯Êı
+ * @brief          tan
  * @author         RM
- * @param[in]      ½Ç¶È µ¥Î» rad
- * @retval         ·µ»Ø¶ÔÓ¦½Ç¶ÈµÄtanÖµ
+ * @param[in]      Ç¶ Î» rad
+ * @retval         Ø¶Ó¦Ç¶ÈµtanÖµ
  */
 
 fp32 AHRS_tanf(fp32 angle)
@@ -92,10 +92,10 @@ fp32 AHRS_tanf(fp32 angle)
     return tanf(angle);
 }
 /**
- * @brief          ÓÃÓÚ32Î»¸¡µãÊıµÄ·´Èı½Çº¯Êı asinº¯Êı
+ * @brief          32Î»Ä·Çº asin
  * @author         RM
- * @param[in]      ÊäÈësinÖµ£¬×î´ó1.0f£¬×îĞ¡-1.0f
- * @retval         ·µ»Ø½Ç¶È µ¥Î»»¡¶È
+ * @param[in]      sinÖµ1.0fĞ¡-1.0f
+ * @retval         Ø½Ç¶ Î»
  */
 
 fp32 AHRS_asinf(fp32 sin)
@@ -105,10 +105,10 @@ fp32 AHRS_asinf(fp32 sin)
 }
 
 /**
- * @brief          ·´Èı½Çº¯Êıacosº¯Êı
+ * @brief          Çºacos
  * @author         RM
- * @param[in]      ÊäÈëcosÖµ£¬×î´ó1.0f£¬×îĞ¡-1.0f
- * @retval         ·µ»Ø¶ÔÓ¦µÄ½Ç¶È µ¥Î»»¡¶È
+ * @param[in]      cosÖµ1.0fĞ¡-1.0f
+ * @retval         Ø¶Ó¦Ä½Ç¶ Î»
  */
 
 fp32 AHRS_acosf(fp32 cos)
@@ -118,11 +118,11 @@ fp32 AHRS_acosf(fp32 cos)
 }
 
 /**
- * @brief          ·´Èı½Çº¯Êıatanº¯Êı
+ * @brief          Çºatan
  * @author         RM
- * @param[in]      ÊäÈëtanÖµÖĞµÄyÖµ ×î´óÕıÎŞÇî£¬×îĞ¡¸ºÎŞÇî
- * @param[in]      ÊäÈëtanÖµÖĞµÄxÖµ ×î´óÕıÎŞÇî£¬×îĞ¡¸ºÎŞÇî
- * @retval         ·µ»Ø¶ÔÓ¦µÄ½Ç¶È µ¥Î»»¡¶È
+ * @param[in]      tanÖµĞµyÖµ î£¬Ğ¡
+ * @param[in]      tanÖµĞµxÖµ î£¬Ğ¡
+ * @retval         Ø¶Ó¦Ä½Ç¶ Î»
  */
 
 fp32 AHRS_atan2f(fp32 y, fp32 x)

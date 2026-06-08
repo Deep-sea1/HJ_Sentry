@@ -1,4 +1,4 @@
-#include "DM_Motor.h"
+#include "dm_motor.h"
 #include "user_lib.h"
 #include "detect.h"
 #include "bsp_can.h"
@@ -152,7 +152,7 @@ void DM_Motor_Decode(DM_Motor_t *motor, CAN_TYPE hcan, uint32_t can_id, const ui
             motor->velocity = uint_to_fp32(motor->v_int, MINI_V_MIN, MINI_V_MAX, 12);
             motor->torque = uint_to_fp32(motor->t_int, MINI_T_MIN, MINI_T_MAX, 12);
 
-            Detect_Handle(DETECT_MINI_GIMBAL_PITCH);
+            detect_handle(DETECT_MINI_GIMBAL_PITCH);
         }
     }
 }

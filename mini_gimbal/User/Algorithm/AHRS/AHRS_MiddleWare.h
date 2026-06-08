@@ -4,7 +4,7 @@
 
 #ifndef DEMO1_AHRS_MIDDLEWARE_H
 #define DEMO1_AHRS_MIDDLEWARE_H
-#include "Struct_Typedef.h"
+#include "struct_typedef.h"
 //���� NULL
 #ifndef NULL
 #define NULL 0

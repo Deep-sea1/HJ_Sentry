@@ -12,7 +12,7 @@
  *   0.1.0      2024.11.20   HanJiang-Pazfic   1. alpha test
  */
 
-#include "Optimized_PID.h"
+#include "optimized_pid.h"
 #include "arm_math.h"
 
 void fabs_limit(fp32 *x, fp32 limit);

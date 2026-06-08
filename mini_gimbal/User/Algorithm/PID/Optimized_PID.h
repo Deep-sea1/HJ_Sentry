@@ -14,7 +14,7 @@
 #ifndef OPTIMIZED_PID_H
 #define OPTIMIZED_PID_H
 
-#include "Struct_Typedef.h"
+#include "struct_typedef.h"
 #include "arm_math.h"
 #include "user_lib.h"
 
@@ -205,7 +205,7 @@ fp32 PID_Loop_Calc(Controller_t *PID, fp32 feedback, fp32 reference, fp32 delta_
 
 #ifdef Feedforward_With_OLS_PID
 
-    #include "OLS.h"
+    #include "ols.h"
     typedef struct FeedForward_With_OLS_PID_Controller {
 
         // 最小二乘法拟合器

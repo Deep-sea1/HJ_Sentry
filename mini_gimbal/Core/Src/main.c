@@ -39,7 +39,7 @@
 #include "referee_task.h"
 #include "bsp_dwt.h"
 #include "calibrate.h"
-#include "DM_Motor.h"
+#include "dm_motor.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/

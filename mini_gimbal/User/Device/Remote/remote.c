@@ -267,7 +267,7 @@ static void sbus_to_rc(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl)
         else
             rc_ctrl->rc.last_ch[i] = rc_ctrl->rc.ch[i];
     }
-    Detect_Handle(DETECT_REMOTE);
+    detect_handle(DETECT_REMOTE);
     memcpy(&rc_send,&rc_ctrl->rc,sizeof(rc_send));
     CANCommSend(remote_send_ins,(uint8_t *)&rc_send);
 //    SEGGER_RTT_printf(0,"%d ,",rc_ctrl->rc.s[0]);

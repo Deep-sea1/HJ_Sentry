@@ -79,11 +79,11 @@ void Launcher_Init() {
     launcher.motor_launcher[TRIGGER].speed_p.integral_limit = SHOOT_TRI_SPEED_PID_MAX_IOUT;
 }
 
-void Launcher_Status_Detect_Handle()
+void Launcher_Status_detect_handle()
 {
-    if (Get_Detect_Status(DETECT_LAUNCHER_2006_TRIGGER)  == OFFLINE ||
-        Get_Detect_Status(DETECT_LAUNCHER_3508_FIRE_L)   == OFFLINE ||
-        Get_Detect_Status(DETECT_LAUNCHER_3508_FIRE_R)   == OFFLINE) {
+    if (get_detect_status(DETECT_LAUNCHER_2006_TRIGGER)  == OFFLINE ||
+        get_detect_status(DETECT_LAUNCHER_3508_FIRE_L)   == OFFLINE ||
+        get_detect_status(DETECT_LAUNCHER_3508_FIRE_R)   == OFFLINE) {
             Launcher_Relax_Handle();
         }
 }
@@ -137,7 +137,7 @@ void Launcher_Mode_Set() {
 
 /** @brief 发射机构控制 */
   void Launcher_Control() {
-    // Launcher_Status_Detect_Handle();
+    // Launcher_Status_detect_handle();
 
     /* 根据裁判热量、弹量和数据新鲜度限制拨盘命令 */
     Launcher_Shooting_Limit();

@@ -3,7 +3,7 @@
 //
 
 #include <math.h>
-#include "AHRS.h"
+#include "ahrs.h"
 
 
 volatile float twoKp = twoKpDef;											// 2 * proportional gain (Kp)
@@ -11,11 +11,11 @@ volatile float twoKi = twoKiDef;
 volatile float integralFBx = 0.0f,  integralFBy = 0.0f, integralFBz = 0.0f;	// integral error terms scaled by Ki
 
 /**
-  * @brief          根据加速度的数据，磁力计的数据进行四元数初始化
-  * @param[in]      需要初始化的四元数数组
-  * @param[in]      用于初始化的加速度计,(x,y,z)不为空 单位 m/s2
-  * @param[in]      用于初始化的磁力计计,(x,y,z)不为空 单位 uT
-  * @retval         返回空
+  * @brief          菁俣鹊荩频萁元始
+  * @param[in]      要始元
+  * @param[in]      诔始募俣燃,(x,y,z)为 位 m/s2
+  * @param[in]      诔始拇萍,(x,y,z)为 位 uT
+  * @retval         乜
   */
 void AHRS_init(fp32 quat[4],const fp32 accel[3], const fp32 mag[3])
 {

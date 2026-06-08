@@ -2,7 +2,7 @@
 #include "FreeRTOS.h"
 #include "detect.h"
 #include "can_hardwares.h"
-#include "../../Module/Launcher/launcher.h"
+#include "launcher.h"
 
 extern CAN_HandleTypeDef hcan1;
 extern CAN_HandleTypeDef hcan2;
@@ -124,13 +124,13 @@ void Mini_Gimbal_Motor_Decode(Mini_Gimbal_Motor_t *motor, DM_Motor_t *pitch, uin
             // 处理Yaw轴电机反馈信息（CAN ID: 0x209）
             case 0x209: {
                 Dji_Motor_Decode(&motor->motor_info, can_msg); // 解码DJI电机反馈数据
-                Detect_Handle(DETECT_MINI_GIMBAL_YAW); // 更新电机在线状态时间戳
+                detect_handle(DETECT_MINI_GIMBAL_YAW); // 更新电机在线状态时间戳
             }
                 break;
             // 处理Pitch轴电机反馈信息（使用宏定义ID）
             case DM_MINI_PITCH_MASTER_ID: {
                 DM_Motor_Decode(pitch, CAN_1, can_id, can_msg); // 解码DM电机反馈数据
-                Detect_Handle(DETECT_MINI_GIMBAL_PITCH); // 更新电机在线状态时间戳
+                detect_handle(DETECT_MINI_GIMBAL_PITCH); // 更新电机在线状态时间戳
             }
                 break;
                 // 默认情况：不处理其他CAN ID
@@ -151,7 +151,7 @@ void Launcher_Motor_Decode(Launcher_Motor_t *motor,uint8_t can_type,uint32_t can
             case 0x203: {
                 Dji_Motor_Decode(&motor[TRIGGER].motor_info, can_msg);
                 Dji_Motor_Round_Count(&motor[TRIGGER].motor_info);
-                Detect_Handle(DETECT_LAUNCHER_2006_TRIGGER);
+                detect_handle(DETECT_LAUNCHER_2006_TRIGGER);
             }
                 break;
             default: {
@@ -166,12 +166,12 @@ void Launcher_Motor_Decode(Launcher_Motor_t *motor,uint8_t can_type,uint32_t can
         switch (can_id) {
             case 0x201: {
                 Dji_Motor_Decode(&motor[FIRE_RIGHT].motor_info, can_msg);
-                Detect_Handle(DETECT_LAUNCHER_3508_FIRE_R);
+                detect_handle(DETECT_LAUNCHER_3508_FIRE_R);
             }
                 break;
             case 0x202: {
                 Dji_Motor_Decode(&motor[FIRE_LEFT].motor_info, can_msg);
-                Detect_Handle(DETECT_LAUNCHER_3508_FIRE_L);
+                detect_handle(DETECT_LAUNCHER_3508_FIRE_L);
             }
                 break;
             default: {

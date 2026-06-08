@@ -1,7 +1,7 @@
 #ifndef ROBOMASTER_PROTOCOL_H
 #define ROBOMASTER_PROTOCOL_H
 
-#include "Struct_Typedef.h"
+#include "struct_typedef.h"
 #include "referee_task.h"
 
 #define HEADER_SOF 0xA5

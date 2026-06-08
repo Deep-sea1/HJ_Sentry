@@ -5,7 +5,7 @@
 #ifndef _REMOTE_H_
 #define _REMOTE_H_
 
-#include "Struct_Typedef.h"
+#include "struct_typedef.h"
 
 #define SBUS_RX_BUF_NUM 36u
 

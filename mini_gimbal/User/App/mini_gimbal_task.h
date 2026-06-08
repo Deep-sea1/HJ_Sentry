@@ -1,12 +1,12 @@
 #ifndef REMOTE_CUBE_SENTRY_MINIGIMBAL_H
 #define REMOTE_CUBE_SENTRY_MINIGIMBAL_H
 
-#include "PID.h"
+#include "pid.h"
 #include "remote.h"
 #include "launcher.h"
 #include "filter.h"
 #include "bsp_can.h"
-#include "DM_Motor.h"
+#include "dm_motor.h"
 
 /* ================================ 宏定义 ================================ */
 /* 遥控通道到云台目标角的换算系数 */

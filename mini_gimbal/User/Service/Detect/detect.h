@@ -1,9 +1,7 @@
-#ifndef _DETECTION_H_
-#define _DETECTION_H_
+#ifndef DETECT_H
+#define DETECT_H
 
-/* ================================ 头文件 =============================== */
-#include "Struct_Typedef.h"
-#include <stdbool.h>
+#include "struct_typedef.h"
 
 /* ================================ 宏定义 ================================ */
 #define ONLINE   1                                                   // 在线状态
@@ -18,6 +16,11 @@ typedef struct {
     uint32_t offline_threshold;                                     // 离线判断阈值
     uint8_t  warning_level;                                         // 警告等级
 }__packed detect_device_t;
+
+typedef struct {
+    uint32_t offline_threshold;                                     // 离线判断阈值
+    uint8_t  warning_level;                                         // 警告等级
+} detect_device_config_t;
 
 /* ============================== 枚举定义 ============================== */
 typedef enum {
@@ -39,7 +42,7 @@ typedef enum {
     DETECT_USB,                                                     // USB通讯
 
     DETECT_DEVICE_LIST_LEN,                                         // 设备总数
-}Detect_Device_e;
+} detect_device_e;
 
 typedef enum
 {
@@ -51,15 +54,14 @@ typedef enum
     Purple = 0xFF8000FF,
     Orange = 0xFFFF8000,
     Red    = 0xFFFF0000
-}LED_Color_e;
-
-/* ============================== 外部变量 ============================== */
-extern detect_device_t detect_list[DETECT_DEVICE_LIST_LEN];         // 设备检测列表
+} led_color_e;
 
 /* =============================== 函数声明 =============================== */
-void detect_init(void);                                           // 初始化设备离线检测
-void detect_update(void);                                         // 更新设备离线状态
-void Detect_Handle(uint8_t index);                                  // 更新设备在线时间戳
-uint8_t Get_Detect_Status(uint8_t index);                           // 获取设备在线状态
+void detect_init(void);                                             // 初始化设备离线检测
+void detect_update(void);                                           // 更新设备离线状态
+void detect_warn(void);                                             // 刷新离线告警灯效
+void detect_handle(uint8_t index);                                  // 更新设备在线时间戳
+uint8_t get_detect_status(uint8_t index);                           // 获取设备在线状态
+uint8_t get_detect_warning_level(void);                             // 获取当前最高告警等级
 
 #endif

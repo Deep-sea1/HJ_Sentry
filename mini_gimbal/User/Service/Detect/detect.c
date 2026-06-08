@@ -1,91 +1,124 @@
 #include "detect.h"
 #include "cmsis_os.h"
 #include "bsp_led.h"
-#include "FreeRTOS.h"
+
+/* ============================== 内部函数声明 ============================== */
+static void detect_device_init(uint8_t index, uint32_t threshold_time, uint8_t warning_level);
+static void offline_warning(uint8_t warning_level);
+
+/* ============================== 设备配置 ============================== */
+static const detect_device_config_t detect_device_config[DETECT_DEVICE_LIST_LEN] = {
+    [DETECT_AUTO_AIM]                = {.offline_threshold = 200, .warning_level = 1}, // 自瞄、导航
+    [DETECT_AUTO_CHASSIS_CTRL]       = {.offline_threshold = 200, .warning_level = 1},
+    [DETECT_YAW_CTRL]                = {.offline_threshold = 200, .warning_level = 1},
+    [DETECT_REFEREE]                 = {.offline_threshold = 200, .warning_level = 2}, // 裁判系统
+    [DETECT_USB]                     = {.offline_threshold = 200, .warning_level = 3}, // USB通讯
+    [DETECT_MINI_GIMBAL_PITCH]       = {.offline_threshold = 200, .warning_level = 4}, // 云台电机
+    [DETECT_MINI_GIMBAL_YAW]         = {.offline_threshold = 200, .warning_level = 4},
+    [DETECT_LAUNCHER_3508_FIRE_L]    = {.offline_threshold = 200, .warning_level = 5}, // 发射机构
+    [DETECT_LAUNCHER_3508_FIRE_R]    = {.offline_threshold = 200, .warning_level = 5},
+    [DETECT_LAUNCHER_2006_TRIGGER]   = {.offline_threshold = 200, .warning_level = 5},
+    [DETECT_REMOTE]                  = {.offline_threshold = 100, .warning_level = 6}, // 遥控器
+};
 
 /* ============================== 主数据结构 ============================== */
-detect_device_t detect_list[DETECT_DEVICE_LIST_LEN];          // 设备检测列表
-uint32_t RGB = Green;                                         // LED颜色
-uint32_t warning_level  = 0;                                  // 0表示最低警告等级 也就是不警告
+static detect_device_t detect_list[DETECT_DEVICE_LIST_LEN];          // 设备检测列表
+static uint32_t detect_led_rgb = Green;                              // LED颜色
+static uint8_t detect_warning_level = 0;                             // 当前最高警告等级
 
 /* =============================== 函数定义 =============================== */
 
 /** @brief 初始化设备检测参数 */
-static void Detect_Init(uint16_t index, uint32_t threshold_time, uint8_t warning_level){
-    detect_list[index].status                = OFFLINE;        // 初始状态为离线
-    detect_list[index].last_online_time      = HAL_GetTick();  // 初始化时间戳
-    detect_list[index].offline_threshold     = threshold_time; // 离线判断阈值
-    detect_list[index].warning_level         = warning_level;  // 警告等级
+static void detect_device_init(uint8_t index, uint32_t threshold_time, uint8_t warning_level)
+{
+    if (index >= DETECT_DEVICE_LIST_LEN)
+    {
+        return;
+    }
+
+    detect_list[index].status = OFFLINE;
+    detect_list[index].last_online_time = HAL_GetTick();
+    detect_list[index].offline_threshold = threshold_time;
+    detect_list[index].warning_level = warning_level;
 }
 
 /** @brief 更新设备在线时间戳 */
-void Detect_Handle(uint8_t index){
-    detect_list[index].last_online_time = HAL_GetTick();       // 更新最后在线时间
+void detect_handle(uint8_t index)
+{
+    if (index >= DETECT_DEVICE_LIST_LEN)
+    {
+        return;
+    }
+
+    detect_list[index].last_online_time = HAL_GetTick();
 }
 
 /** @brief 获取设备在线状态 */
-uint8_t Get_Detect_Status(uint8_t index){
-    return detect_list[index].status;                          // 返回设备状态
+uint8_t get_detect_status(uint8_t index)
+{
+    if (index >= DETECT_DEVICE_LIST_LEN)
+    {
+        return OFFLINE;
+    }
+
+    return detect_list[index].status;
 }
 
-/**
- * @brief 离线设备LED提示
- * @note  根据离线数量和警告等级控制RGB灯颜色
- */
-void Offline_Warning(uint8_t warning_level)
+/** @brief 获取当前最高告警等级 */
+uint8_t get_detect_warning_level(void)
+{
+    return detect_warning_level;
+}
+
+/** @brief 离线设备LED提示 */
+static void offline_warning(uint8_t warning_level)
 {
     switch (warning_level) {
-        case 0: {RGB = Green;  }break; // 全在线
-        case 1: {RGB = Yellow; }break; // 自瞄、导航
-        case 2: {RGB = Pink;   }break; // 裁判系统
-        case 3: {RGB = Orange; }break; // USB通讯
-        case 4: {RGB = Blue;   }break; // 云台电机
-        case 5: {RGB = Purple; }break; // 发射机构
-        case 6: {RGB = Red;    }break; // 遥控器
-        default:{RGB = White;  }break;
+        case 0: {detect_led_rgb = Green;  }break; // 全在线
+        case 1: {detect_led_rgb = Yellow; }break; // 自瞄、导航
+        case 2: {detect_led_rgb = Pink;   }break; // 裁判系统
+        case 3: {detect_led_rgb = Orange; }break; // USB通讯
+        case 4: {detect_led_rgb = Blue;   }break; // 云台电机
+        case 5: {detect_led_rgb = Purple; }break; // 发射机构
+        case 6: {detect_led_rgb = Red;    }break; // 遥控器
+        default:{detect_led_rgb = White;  }break;
     }
-    aRGB_led_show(RGB);  // 点灯
+    aRGB_led_show(detect_led_rgb);
 }
 
-
-/**
- * @brief 设备离线检测任务
- * @note   循环检测各设备在线状态并更新LED指示
- */
+/** @brief 初始化设备离线检测 */
 void detect_init(void)
 {
-    Detect_Init(DETECT_AUTO_AIM, 200, 1);             // 自瞄 - 警告等级1
-    Detect_Init(DETECT_AUTO_CHASSIS_CTRL, 200, 1);    // 上位机底盘控制 - 警告等级1
-    Detect_Init(DETECT_YAW_CTRL, 200, 1);             // 上位机大Yaw指令 - 警告等级1
-
-    Detect_Init(DETECT_REFEREE, 200, 2);              // 裁判系统 - 警告等级2
-    Detect_Init(DETECT_USB, 200, 3);                  // USB通讯 - 警告等级3
-
-    Detect_Init(DETECT_MINI_GIMBAL_PITCH, 200, 4);    // 云台电机 - 警告等级4
-    Detect_Init(DETECT_MINI_GIMBAL_YAW, 200, 4);
-
-    Detect_Init(DETECT_LAUNCHER_3508_FIRE_L, 200, 5); // 发射机构 - 警告等级5
-    Detect_Init(DETECT_LAUNCHER_3508_FIRE_R, 200, 5);
-    Detect_Init(DETECT_LAUNCHER_2006_TRIGGER, 200,5);
-
-    Detect_Init(DETECT_REMOTE, 100, 6);               // 遥控器 - 警告等级6
+    for (uint8_t i = 0; i < DETECT_DEVICE_LIST_LEN; i++)
+    {
+        detect_device_init(
+            i,
+            detect_device_config[i].offline_threshold,
+            detect_device_config[i].warning_level);
+    }
 }
 
+/** @brief 更新设备离线状态 */
 void detect_update(void)
 {
-    warning_level = 0 ;                                                     // 重置计数器、警告等级
+    uint32_t now = HAL_GetTick();
 
-    for(uint8_t i = 0; i < DETECT_DEVICE_LIST_LEN; i++)                     // 遍历检测所有设备
+    detect_warning_level = 0;
+    for(uint8_t i = 0; i < DETECT_DEVICE_LIST_LEN; i++)
     {
-        if((HAL_GetTick() - detect_list[i].last_online_time)
-            > detect_list[i].offline_threshold)
+        if((now - detect_list[i].last_online_time) > detect_list[i].offline_threshold)
         {
-            detect_list[i].status = OFFLINE;                                // 标记为离线
-            warning_level = detect_list[i].warning_level >= warning_level ? // 更新最高警告等级 （取最大值）
-                        detect_list[i].warning_level : warning_level;
+            detect_list[i].status = OFFLINE;
+            detect_warning_level = detect_list[i].warning_level >= detect_warning_level ?
+                        detect_list[i].warning_level : detect_warning_level;
         }
-        else {detect_list[i].status = ONLINE;}                              // 标记为在线
+        else {detect_list[i].status = ONLINE;}
     }
-    Offline_Warning(warning_level);                                         // LED提示
+}
+
+/** @brief 刷新离线告警灯效 */
+void detect_warn(void)
+{
+    offline_warning(detect_warning_level);
 }
 

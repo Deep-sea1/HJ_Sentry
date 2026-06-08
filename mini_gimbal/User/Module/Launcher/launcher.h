@@ -2,9 +2,9 @@
 #define _LAUNCHER_H_
 
 #include "cmsis_os.h"
-#include "Protocol_Sentry.h"
+#include "protocol_sentry.h"
 #include "bsp_can.h"
-#include "Optimized_PID.h"
+#include "optimized_pid.h"
 
 /* ================================= 宏定义 ================================ */
 

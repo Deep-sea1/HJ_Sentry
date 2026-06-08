@@ -1,7 +1,7 @@
 #ifndef _ATTI_H_
 #define _ATTI_H_
 
-#include "Struct_Typedef.h"
+#include "struct_typedef.h"
 #include "can_common.h"
 
 /* ================================ 宏定义 ================================ */

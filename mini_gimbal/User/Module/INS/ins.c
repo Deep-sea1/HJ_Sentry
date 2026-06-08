@@ -3,11 +3,11 @@
 #include "cmsis_os.h"
 #include "bsp_imu_pwm.h"
 #include "bsp_spi.h"
-#include "BMI088driver.h"
-#include "PID.h"
-#include "AHRS.h"
+#include "bmi088driver.h"
+#include "pid.h"
+#include "ahrs.h"
 #include "calibrate.h"
-#include "External_IMU.h"
+#include "external_imu.h"
 
 /* ================================ 宏定义 ================================ */
 #define IMU_temp_PWM(pwm)  imu_pwm_set(pwm)

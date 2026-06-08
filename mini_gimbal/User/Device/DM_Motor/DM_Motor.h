@@ -1,5 +1,5 @@
 /*******************************************************************************
- *  @file    DM_Motor.h
+ *  @file    dm_motor.h
  *  @brief   达妙电机驱动头文件
  *  @author  Pazfic
  *  @date    2024/10/26
@@ -9,7 +9,7 @@
 #define DHSENTRY_CHASSIS_DM_MOTOR_H
 
 /*============================ 头文件包含 ============================*/
-#include "Struct_Typedef.h"
+#include "struct_typedef.h"
 
 /*============================ 宏定义 ============================*/
 #define DM_CMD_LEN                  8           // DM命令长度

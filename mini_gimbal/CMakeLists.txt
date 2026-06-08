@@ -67,21 +67,7 @@ include_directories(Core/Inc
 
         User/App
 
-        User/BSP/adc
-        User/BSP/buzzer
-        User/BSP/can
-        User/BSP/crc32
-        User/BSP/delay
-        User/BSP/dwt
-        User/BSP/flash
-        User/BSP/i2c
-        User/BSP/imu_pwm
-        User/BSP/laser
-        User/BSP/led
-        User/BSP/rc
-        User/BSP/servo_pwm
-        User/BSP/spi
-        User/BSP/usart
+        User/BSP
 
         User/Common
 

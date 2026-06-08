@@ -1,7 +1,7 @@
 #include "decode.h"
 #include "string.h"
-#include "CRC8_CRC16.h"
-#include "Protocol_Sentry.h"
+#include "crc8_crc16.h"
+#include "protocol_sentry.h"
 #include "can_common.h"
 #include "fifo.h"
 #include "cmsis_os.h"
@@ -228,7 +228,7 @@ static uint16_t decode_data_solve(uint8_t *frame)
         case VISION_CTRL_CMD_ID:
         {
             memcpy(&gimbal_ctrl, frame + index, sizeof(gimbal_ctrl_info_t));
-            Detect_Handle(DETECT_AUTO_AIM);
+            detect_handle(DETECT_AUTO_AIM);
             break;
         }
 
@@ -238,7 +238,7 @@ static uint16_t decode_data_solve(uint8_t *frame)
             memcpy(&new_val, frame + index, sizeof(main_yaw_ctrl_t));
             main_yaw_ctrl.main_yaw = theta_format(new_val.main_yaw);
             main_yaw_ctrl_pending = 1;
-            Detect_Handle(DETECT_YAW_CTRL);
+            detect_handle(DETECT_YAW_CTRL);
             break;
         }
 
@@ -273,7 +273,7 @@ static uint16_t decode_data_solve(uint8_t *frame)
     }
 
     /* 喂入 USB 在线检测，并返回整帧长度 */
-    Detect_Handle(DETECT_USB);
+    detect_handle(DETECT_USB);
     index += decode_receive_header.data_length + 2;
     return index;
 }

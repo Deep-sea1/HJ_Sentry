@@ -4,7 +4,7 @@
 
 #ifndef _REFEREE_H_
 #define _REFEREE_H_
-#include "Struct_Typedef.h"
+#include "struct_typedef.h"
 #include "stdbool.h"
 
 #define REFREE_HEADER_SOF 0xA5

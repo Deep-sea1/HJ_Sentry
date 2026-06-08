@@ -1,9 +1,9 @@
 #ifndef BSP_CAN_H
 #define BSP_CAN_H
-#include "Struct_Typedef.h"
+#include "struct_typedef.h"
 #include "can.h"
-#include "PID.h"
-#include "DM_Motor.h"
+#include "pid.h"
+#include "dm_motor.h"
 
 /******************** define *******************/
 

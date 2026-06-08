@@ -99,7 +99,7 @@
 #ifndef _CALIBRATE_H_
 #define _CALIBRATE_H_
 
-#include "Struct_Typedef.h"
+#include "struct_typedef.h"
 
 /* ================================= 宏定义 =============================== */
 
