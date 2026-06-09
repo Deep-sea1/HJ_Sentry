@@ -311,14 +311,14 @@ void decode_update(void)
     if (nav_target_info_rx->update_flag)
     {
         memcpy(&new_target_info, CANCommGet(nav_target_info_rx), sizeof(target_info_t));
-        encode_send_data(TARGET_INFO_CMD_ID, &new_target_info, sizeof(target_info_t));
+        rm_queue_data(TARGET_INFO_CMD_ID, &new_target_info, sizeof(target_info_t));
         detect_handle(DETECT_MINI_GIMBAL_RX);
     }
 
     if (nav_competition_info_rx->update_flag)
     {
         memcpy(&new_competition_info, CANCommGet(nav_competition_info_rx), sizeof(receive_competition_info));
-        encode_send_data(RECEIVE_COMPETITION_INFO_CMD_ID, &new_competition_info, sizeof(receive_competition_info));
+        rm_queue_data(RECEIVE_COMPETITION_INFO_CMD_ID, &new_competition_info, sizeof(receive_competition_info));
         detect_handle(DETECT_MINI_GIMBAL_RX);
     }
 

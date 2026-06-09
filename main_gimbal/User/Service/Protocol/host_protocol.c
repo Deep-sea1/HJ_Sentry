@@ -70,6 +70,21 @@ void rm_dequeue_send_data(void *buf, uint16_t len)
 
     switch (cmd_id)
     {
+        case TARGET_INFO_CMD_ID:
+        {
+            encode_send_data(TARGET_INFO_CMD_ID, (uint8_t *)buf + sizeof(uint16_t), sizeof(target_info_t));
+            break;
+        }
+
+        case RECEIVE_COMPETITION_INFO_CMD_ID:
+        {
+            encode_send_data(
+                RECEIVE_COMPETITION_INFO_CMD_ID,
+                (uint8_t *)buf + sizeof(uint16_t),
+                sizeof(receive_competition_info));
+            break;
+        }
+
         default:
         {
             break;

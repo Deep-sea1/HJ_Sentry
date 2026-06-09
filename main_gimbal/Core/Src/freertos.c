@@ -125,7 +125,7 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE BEGIN RTOS_QUEUES */
     /* add queues, ... */
-    CDC_send_queue = xQueueCreate(5, 256);
+    CDC_send_queue = xQueueCreate(5, 128);
 
   /* USER CODE END RTOS_QUEUES */
 
