@@ -296,7 +296,7 @@ Common
 源文件和头文件使用小写加下划线：
 
 ```text
-imu_task.c
+ins_task.c
 decode_task.c
 navigation_bridge.c
 fault_monitor.c
@@ -306,7 +306,7 @@ can_common.c
 FreeRTOS 任务入口保留现有任务名风格：
 
 ```text
-IMU_Task
+INS_Task
 Decode_Task
 Detect_Task
 Chassis_Task
