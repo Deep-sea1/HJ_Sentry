@@ -263,7 +263,7 @@ static void Mini_Gimbal_Ctrl_Loop_Cal(int mode);
 static void Mini_Gimbal_Info_Update(void);
 
 /* 小云台主任务 */
-_Noreturn extern void MiniGimbal_Task(void const *pvParameters);
+_Noreturn extern void Mini_Gimbal_Task(void const *pvParameters);
 void Chassis_Debug_Update(uint8_t *uart_buffer);
 
 #endif

@@ -882,7 +882,7 @@ static void Nav_Forward_Update(void)
 }
 
 /* 小云台主任务：负责模式管理、闭环控制与底盘联动 */
-_Noreturn void MiniGimbal_Task(void const *pvParameters)
+_Noreturn void Mini_Gimbal_Task(void const *pvParameters)
 {
     /* 初始化控制模�?*/
     Mini_Gimbal_Init();
@@ -900,7 +900,7 @@ _Noreturn void MiniGimbal_Task(void const *pvParameters)
     nav_posture_cmd_rx   = CANCommInit(&nav_posture_cmd_rx_config);
 
     /* 等待系统稳定后再启动小云台任�?*/
-    vTaskDelay(MINI_GIMBAL_TASK_INIT_TIME);
+    osDelay(MINI_GIMBAL_TASK_INIT_TIME);
 
     while (1)
     {
@@ -1025,6 +1025,6 @@ _Noreturn void MiniGimbal_Task(void const *pvParameters)
         /* 下发底盘控制数据并结束本轮任�?*/
         uart_send_data((uint8_t *)&chassis_ctrl, sizeof(Chassis_Ctrl_Info_t), CHASSIS_CTRL);
         xTaskResumeAll();
-        vTaskDelay(1);
+        osDelay(1);
     }
 }

@@ -8,7 +8,7 @@
  */
 void Cap_Task(void const *pvParameters)
 {
-    vTaskDelay(CAP_TASK_INIT_TIME);
+    osDelay(CAP_TASK_INIT_TIME);
     cap_init();
 
     while(1) {

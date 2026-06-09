@@ -3,7 +3,7 @@
 #include "cmsis_os.h"
 
 /* INS/IMU 任务入口：保持原启动延时，姿态初始化和更新由 INS 模块完成。 */
-void IMU_Task(void const *pvParameters)
+void INS_Task(void const *pvParameters)
 {
     osDelay(INS_TASK_INIT_TIME);
     ins_init();

@@ -8,11 +8,11 @@
  */
 _Noreturn void Chassis_Task(void const *argument)
 {
-    vTaskDelay(CHASSIS_TASK_INIT_TIME);
+    osDelay(CHASSIS_TASK_INIT_TIME);
     chassis_init();
 
     while(1) {
         chassis_update();
-        vTaskDelay(1);
+        osDelay(1);
     }
 }

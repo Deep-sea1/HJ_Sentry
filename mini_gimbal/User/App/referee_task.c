@@ -494,7 +494,7 @@ void update_competition_info()//send to nuc
 
 void Referee_Task(void const*argument){
     // 任务初始化延时20ms，确保其他任务或硬件初始化完成
-    vTaskDelay(2000);
+    osDelay(2000);
     // 记录当前系统时间（用于测试或计时）
     test_time = HAL_GetTick();
     while (1)
@@ -502,6 +502,6 @@ void Referee_Task(void const*argument){
         // 发送哨兵相关数据到裁判系统
         sentry_send_cmd_data();
         // 0x0301 机器人交互链路对姿态切换更适合持续以 10Hz 重发，避免 1Hz 指令过稀导致裁判系统侧状态长时间不更新
-        vTaskDelay(200);
+        osDelay(200);
     }
 }

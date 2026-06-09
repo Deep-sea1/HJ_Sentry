@@ -8,11 +8,11 @@
  */
 _Noreturn void Yaw_Task(void const *pvParameters)
 {
-    vTaskDelay(GIMBAL_TASK_INIT_TIME);
+    osDelay(GIMBAL_TASK_INIT_TIME);
     yaw_init();
 
     while(1) {
         yaw_update();
-        vTaskDelay(1);
+        osDelay(1);
     }
 }

@@ -1,6 +1,6 @@
 #ifndef INS_TASK_H
 #define INS_TASK_H
 
-void IMU_Task(void const *pvParameters);
+void INS_Task(void const *pvParameters);
 
 #endif

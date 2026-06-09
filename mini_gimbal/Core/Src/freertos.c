@@ -55,7 +55,7 @@
 /* USER CODE END Variables */
 osThreadId defaultTaskHandle;
 osThreadId CalibrateTaskHandle;
-osThreadId ImuTaskHandle;
+osThreadId INSTaskHandle;
 osThreadId DetectTaskHandle;
 osThreadId RefereeTaskHandle;
 osThreadId MiniGimbalTaskHandle;
@@ -70,10 +70,10 @@ osThreadId DecodeTaskHandle;
 
 void StartDefaultTask(void const * argument);
 void Calibrate_Task(void const * argument);
-void IMU_Task(void const * argument);
+void INS_Task(void const * argument);
 void Detect_Task(void const * argument);
 void Referee_Task(void const * argument);
-void MiniGimbal_Task(void const * argument);
+void Mini_Gimbal_Task(void const * argument);
 void USB_Task(void const * argument);
 void Decode_Task(void const * argument);
 
@@ -82,6 +82,18 @@ void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
 /* GetIdleTaskMemory prototype (linked to static allocation support) */
 void vApplicationGetIdleTaskMemory( StaticTask_t **ppxIdleTaskTCBBuffer, StackType_t **ppxIdleTaskStackBuffer, uint32_t *pulIdleTaskStackSize );
+
+/* Hook prototypes */
+void vApplicationStackOverflowHook(xTaskHandle xTask, signed char *pcTaskName);
+
+/* USER CODE BEGIN 4 */
+__weak void vApplicationStackOverflowHook(xTaskHandle xTask, signed char *pcTaskName)
+{
+   /* Run time stack overflow checking is performed if
+   configCHECK_FOR_STACK_OVERFLOW is defined to 1 or 2. This hook function is
+   called if a stack overflow is detected. */
+}
+/* USER CODE END 4 */
 
 /* USER CODE BEGIN GET_IDLE_TASK_MEMORY */
 static StaticTask_t xIdleTaskTCBBuffer;
@@ -136,9 +148,9 @@ void MX_FREERTOS_Init(void) {
   osThreadDef(CalibrateTask, Calibrate_Task, osPriorityNormal, 0, 512);
   CalibrateTaskHandle = osThreadCreate(osThread(CalibrateTask), NULL);
 
-  /* definition and creation of ImuTask */
-  osThreadDef(ImuTask, IMU_Task, osPriorityIdle, 0, 512);
-  ImuTaskHandle = osThreadCreate(osThread(ImuTask), NULL);
+  /* definition and creation of INSTask */
+  osThreadDef(INSTask, INS_Task, osPriorityIdle, 0, 512);
+  INSTaskHandle = osThreadCreate(osThread(INSTask), NULL);
 
   /* definition and creation of DetectTask */
   osThreadDef(DetectTask, Detect_Task, osPriorityIdle, 0, 128);
@@ -149,7 +161,7 @@ void MX_FREERTOS_Init(void) {
   RefereeTaskHandle = osThreadCreate(osThread(RefereeTask), NULL);
 
   /* definition and creation of MiniGimbalTask */
-  osThreadDef(MiniGimbalTask, MiniGimbal_Task, osPriorityHigh, 0, 512);
+  osThreadDef(MiniGimbalTask, Mini_Gimbal_Task, osPriorityNormal, 0, 128);
   MiniGimbalTaskHandle = osThreadCreate(osThread(MiniGimbalTask), NULL);
 
   /* definition and creation of USBTask */
@@ -203,22 +215,22 @@ __weak void Calibrate_Task(void const * argument)
   /* USER CODE END Calibrate_Task */
 }
 
-/* USER CODE BEGIN Header_IMU_Task */
+/* USER CODE BEGIN Header_INS_Task */
 /**
-* @brief Function implementing the ImuTask thread.
+* @brief Function implementing the INSTask thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END Header_IMU_Task */
-__weak void IMU_Task(void const * argument)
+/* USER CODE END Header_INS_Task */
+__weak void INS_Task(void const * argument)
 {
-  /* USER CODE BEGIN IMU_Task */
+  /* USER CODE BEGIN INS_Task */
   /* Infinite loop */
   for(;;)
   {
     osDelay(1);
   }
-  /* USER CODE END IMU_Task */
+  /* USER CODE END INS_Task */
 }
 
 /* USER CODE BEGIN Header_Detect_Task */
@@ -257,22 +269,22 @@ __weak void Referee_Task(void const * argument)
   /* USER CODE END Referee_Task */
 }
 
-/* USER CODE BEGIN Header_MiniGimbal_Task */
+/* USER CODE BEGIN Header_Mini_Gimbal_Task */
 /**
 * @brief Function implementing the MiniGimbalTask thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END Header_MiniGimbal_Task */
-__weak void MiniGimbal_Task(void const * argument)
+/* USER CODE END Header_Mini_Gimbal_Task */
+__weak void Mini_Gimbal_Task(void const * argument)
 {
-  /* USER CODE BEGIN MiniGimbal_Task */
+  /* USER CODE BEGIN Mini_Gimbal_Task */
   /* Infinite loop */
   for(;;)
   {
     osDelay(1);
   }
-  /* USER CODE END MiniGimbal_Task */
+  /* USER CODE END Mini_Gimbal_Task */
 }
 
 /* USER CODE BEGIN Header_USB_Task */
