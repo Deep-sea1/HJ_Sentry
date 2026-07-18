@@ -11,7 +11,7 @@
 #include "launcher.h"
 #include "can_common.h"
 #include "ins.h"
-#include "mini_gimbal_task.h"
+#include "mini_gimbal.h"
 #include "external_imu.h"
 
 /*============================ 澶栭儴鍙橀噺 ============================*/

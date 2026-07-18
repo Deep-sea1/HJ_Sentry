@@ -8,7 +8,7 @@
 #define FIRE_DEBUG_MODE   // 取消注释以绕过比赛进行中检查，用于在非比赛状态下调火控
 
 #include "launcher.h"
-#include "mini_gimbal_task.h"
+#include "mini_gimbal.h"
 #include "detect.h"
 
 /* ================================= 变量定义 ============================== */

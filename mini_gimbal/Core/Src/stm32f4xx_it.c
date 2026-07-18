@@ -22,7 +22,7 @@
 #include "stm32f4xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "mini_gimbal_task.h"
+#include "mini_gimbal.h"
 #include "fault_monitor.h"
 /* USER CODE END Includes */
 
@@ -301,7 +301,7 @@ void USART1_IRQHandler(void)
   {
     __HAL_UART_CLEAR_PEFLAG(&huart1);
     __HAL_DMA_DISABLE(huart1.hdmarx);
-    Chassis_Debug_Update(chassis_debug_rx_buf);
+    mini_gimbal_chassis_debug_update(chassis_debug_rx_buf);
     __HAL_DMA_CLEAR_FLAG(huart1.hdmarx, DMA_HISR_TCIF5);
     __HAL_DMA_SET_COUNTER(huart1.hdmarx, CHASSIS_DEBUG_BUFFER_SIZE);
     __HAL_DMA_ENABLE(huart1.hdmarx);

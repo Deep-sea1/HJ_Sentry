@@ -220,6 +220,6 @@ extern uint8_t chassis_debug_rx_buf[CHASSIS_DEBUG_BUFFER_SIZE];
 void mini_gimbal_init(void);
 void mini_gimbal_info_update(void);
 void mini_gimbal_control_update(void);
-void Chassis_Debug_Update(uint8_t *uart_buffer);
+void mini_gimbal_chassis_debug_update(uint8_t *uart_buffer);
 
 #endif

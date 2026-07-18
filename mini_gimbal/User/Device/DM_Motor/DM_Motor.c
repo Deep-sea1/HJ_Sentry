@@ -2,7 +2,6 @@
 #include "user_lib.h"
 #include "detect.h"
 #include "bsp_can.h"
-#include "mini_gimbal_task.h"
 
 /*============================ 宏定义 ============================*/
 /* 小云台Pitch电机参数范围 */

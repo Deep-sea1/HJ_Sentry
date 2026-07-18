@@ -108,7 +108,6 @@
 
 #include "remote.h"
 #include "ins.h"
-#include "mini_gimbal_task.h"
 
 /* ================================= 宏定义 =============================== */
 

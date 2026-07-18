@@ -13,6 +13,27 @@
 
 #define BOARD_CAN2_TX_PERIOD_MS 4U
 
+/* ================================ 函数声明 ================================ */
+static void mini_gimbal_chassis_mode_set(void);
+static void mini_gimbal_chassis_handle(void);
+static void mini_gimbal_main_yaw_auto_ctrl(void);
+static void mini_gimbal_state_init(void);
+static void mini_gimbal_mode_set(void);
+static void mini_gimbal_can_send(void);
+static void mini_gimbal_yaw_back_handle(void);
+static void mini_gimbal_pitch_back_handle(void);
+static void mini_gimbal_active_handle(void);
+static void mini_gimbal_patrol_handle(void);
+static void mini_gimbal_auto_shoot_handle(void);
+static void mini_gimbal_relax_handle(void);
+static void mini_gimbal_control_loop_calculate(int mode);
+static void mini_gimbal_device_offline_handle(void);
+static void mini_gimbal_nav_forward_update(void);
+void mini_gimbal_chassis_debug_update(uint8_t *uart_buffer);
+void mini_gimbal_init(void);
+void mini_gimbal_info_update(void);
+void mini_gimbal_control_update(void);
+
 /* ================================ CAN 通信配置 ================================ */
 CANComm_Init_Config_s yaw_receive_config = {
     .can_handle = &hcan2,
@@ -47,7 +68,7 @@ CANComm_Init_Config_s competition_info_send_config = {
     .send_data_len = sizeof(receive_competition_info),
 };
 
-/* ================================ 主控制结�?================================ */
+/* ================================ 主控制结构 ================================ */
 Mini_Gimbal_t minigimbal;
 
 /* ================================ 外部变量 ================================ */
@@ -65,7 +86,7 @@ volatile uint8_t main_yaw_ctrl_pending = 0;
 auto_chassis_ctrl_t auto_chassis_ctrl;
 sentry_posture_cmd_t sentry_posture_cmd;
 
-/* ================================ 控制�?================================ */
+/* ================================ 控制变量 ================================ */
 volatile gimbal_ctrl_info_t gimbal_ctrl;
 Chassis_Ctrl_Info_t chassis_ctrl;
 volatile Chassis_Debug_Info_t chassis_debug;
@@ -76,7 +97,7 @@ ModeControl_t modecontrol = {
     .power_Mode = 0
 };
 
-/* ================================ 滤波与巡逻状�?================================ */
+/* ================================ 滤波与巡逻状态 ================================ */
 Mini_Gimbal_Filters_t minigimbal_filter;
 
 Gimbal_Patrol_State_t patrol_state = {
@@ -84,7 +105,7 @@ Gimbal_Patrol_State_t patrol_state = {
     .detect_flag = 0
 };
 
-/* ================================ IMU 与辅助标�?================================ */
+/* ================================ IMU 与辅助标志 ================================ */
 
 /* ================================ 其他变量 ================================ */
 static float main_yaw_data_rad = 0;
@@ -110,48 +131,23 @@ CANCommInstance *nav_chassis_ctrl_rx;
 CANCommInstance *nav_mode_ctrl_rx;
 CANCommInstance *nav_posture_cmd_rx;
 
-void Chassis_Debug_Update(uint8_t *uart_buffer)
-{
-    uint8_t length = uart_buffer[2];
-
-    if(length > (CHASSIS_DEBUG_BUFFER_SIZE - 5U)) {
-        return;
-    }
-
-    if(length != sizeof(Chassis_Debug_Info_t)) {
-        return;
-    }
-
-    if(uart_buffer[0] != 'h' ||
-       uart_buffer[1] != CHASSIS_DEBUG ||
-       uart_buffer[length + 4] != 'j') {
-        return;
-    }
-
-    if(uart_buffer[length + 3] != get_CRC8_check_sum(uart_buffer + 3, length, 0xff)) {
-        return;
-    }
-
-    memcpy((void *)&chassis_debug, uart_buffer + 3, sizeof(Chassis_Debug_Info_t));
-}
-
 /* 底盘模式设置：根据左拨杆切换遥控、陀螺和自动模式 */
-static void Chassis_Mode_Set(void)
+static void mini_gimbal_chassis_mode_set(void)
 {
     /* 仅在小云台处于遥控模式时允许切换底盘模式 */
     if (minigimbal.mode == MINI_GIMBAL_RC)
     {
-        /* 左拨杆下：底盘遥控平移模�?*/
+        /* 左拨杆下：底盘遥控平移模式 */
         if (rc_ctrl.rc.s[RC_s_L] == RC_SW_DOWN)
         {
             chassis_ctrl.mode = CHASSIS_RC_MOVE;
         }
-        /* 左拨杆中：底盘遥控陀螺模�?*/
+        /* 左拨杆中：底盘遥控陀螺模式 */
         else if (rc_ctrl.rc.s[RC_s_L] == RC_SW_MID)
         {
             chassis_ctrl.mode = CHASSIS_RC_SPIN;
         }
-        /* 左拨杆上：底盘自动模�?*/
+        /* 左拨杆上：底盘自动模式 */
         else if (rc_ctrl.rc.s[RC_s_L] == RC_SW_UP)
         {
             chassis_ctrl.mode = CHASSIS_AUTO;
@@ -159,8 +155,8 @@ static void Chassis_Mode_Set(void)
     }
 }
 
-/* 底盘控制量更新：按当前模式计算平移、旋转和陀螺补�?*/
-static void Chassis_Handle(void)
+/* 底盘控制量更新：按当前模式计算平移、旋转和陀螺补偿 */
+static void mini_gimbal_chassis_handle(void)
 {
     /* 离开自动模式时清除大 Yaw 锁定标志 */
     if (chassis_ctrl.mode != CHASSIS_AUTO)
@@ -180,7 +176,7 @@ static void Chassis_Handle(void)
         chassis_ctrl.vw = (int16_t)((float32_t)rc_ctrl.rc.ch[CHASSIS_VW_CHANNEL] * 11.0f);
         chassis_ctrl.gyro_vw = 0;
     }
-    /* 遥控陀螺模�?*/
+    /* 遥控陀螺模式 */
     else if (chassis_ctrl.mode == CHASSIS_RC_SPIN)
     {
         chassis_ctrl.vx = (int16_t)((float32_t)rc_ctrl.rc.ch[CHASSIS_VX_CHANNEL] * 11.0f);
@@ -199,7 +195,7 @@ static void Chassis_Handle(void)
     /* 自动模式 */
     else if (chassis_ctrl.mode == CHASSIS_AUTO)
     {
-        /* 自动模式首次进入时锁定当前大 Yaw 作为巡逻起�?*/
+        /* 自动模式首次进入时锁定当前大 Yaw 作为巡逻起点 */
         if (auto_main_yaw_locked == 0)
         {
             main_yaw_dir = main_yaw_data;
@@ -207,7 +203,7 @@ static void Chassis_Handle(void)
         }
         chassis_ctrl.yaw_angle = main_yaw_dir;
 
-        /* 下发自动底盘速度，并禁用普通旋�?*/
+        /* 下发自动底盘速度，并禁用普通旋转 */
         chassis_ctrl.vx = (int16_t)((float32_t)(auto_chassis_ctrl.vx * 4000));
         chassis_ctrl.vy = (int16_t)((float32_t)(auto_chassis_ctrl.vy * 4000));
         // chassis_ctrl.vx = (int16_t)((float32_t)rc_ctrl.rc.ch[CHASSIS_VX_CHANNEL] * 11.0f);
@@ -253,20 +249,20 @@ static void Chassis_Handle(void)
     }
 }
 
-/* �?Yaw 自动控制：在自动巡逻时本地生成�?Yaw 目标 */
-static void Main_Yaw_Auto_Ctrl(void)
+/* 大 Yaw 自动控制：在自动巡逻时本地生成大 Yaw 目标 */
+static void mini_gimbal_main_yaw_auto_ctrl(void)
 {
     fp32 main_yaw_patrol_speed = PATROL_MAIN_YAW_SPEED_NORMAL;
     fp32 yaw_error = 0.0f;
     uint32_t now = HAL_GetTick();
 
-    /* 只有自动模式才更新大 Yaw 巡逻目�?*/
+    /* 只有自动模式才更新大 Yaw 巡逻目标 */
     if (chassis_ctrl.mode != CHASSIS_AUTO)
     {
         return;
     }
 
-    /* 停止巡逻时直接锁定在当前实际角�?*/
+    /* 停止巡逻时直接锁定在当前实际角度 */
     if (modecontrol.patrol_Mode == PATROL_RELAX)
     {
         main_yaw_dir = main_yaw_data;
@@ -277,7 +273,7 @@ static void Main_Yaw_Auto_Ctrl(void)
         return;
     }
 
-    /* 自瞄锁定时立即冻结大Yaw�?
+    /* 自瞄锁定时立即冻结大 Yaw 目标
        只在锁定瞬间丢弃锁定前的旧定点，不吞掉锁定期间新收到的pending命令 */
     if (gimbal_ctrl.target_lock == 0x31)
     {
@@ -321,7 +317,7 @@ static void Main_Yaw_Auto_Ctrl(void)
         }
     }
 
-    /* 底盘平移时适当降低�?Yaw 巡逻速度 */
+    /* 底盘平移时适当降低大 Yaw 巡逻速度 */
     // if (fabsf(auto_chassis_ctrl.vx) > 0.001f || fabsf(auto_chassis_ctrl.vy) > 0.001f)
     // {
     //     main_yaw_patrol_speed *= PATROL_MAIN_YAW_MOVE_RATIO;
@@ -331,17 +327,17 @@ static void Main_Yaw_Auto_Ctrl(void)
     //     main_yaw_patrol_speed *= PATROL_MAIN_YAW_MOVE_RATIO;
     // }
 
-    /* 按设定速度累加巡逻目标角�?*/
+    /* 按设定速度累加巡逻目标角度 */
     main_yaw_dir = theta_format(main_yaw_dir - main_yaw_patrol_speed);
 }
 
-/* 小云台初始化：完�?PID、滤波器和回中状态配�?*/
-static void Mini_Gimbal_Init(void)
+/* 小云台初始化：完成 PID、滤波器和回中状态配置 */
+static void mini_gimbal_state_init(void)
 {
-    /* 初始化工作模�?*/
+    /* 初始化工作模式 */
     minigimbal.mode = minigimbal.last_mode = MINI_GIMBAL_RELAX;
 
-    /* 初始�?Yaw 双环 PID */
+    /* 初始化 Yaw 双环 PID */
     pid_init(
         &minigimbal.yaw.angle_p,
         MINI_GIMBAL_YAW_ANGLE_MAX_OUT,
@@ -371,7 +367,7 @@ static void Mini_Gimbal_Init(void)
         MINI_GIMBAL_YAW_AUTO_SPEED_PID_KI,
         MINI_GIMBAL_YAW_AUTO_SPEED_PID_KD);
 
-    /* 初始�?Pitch 双环 PID */
+    /* 初始化 Pitch 双环 PID */
     pid_init(
         &minigimbal.pitch.angle_p,
         MINI_GIMBAL_PITCH_ANGLE_MAX_OUT,
@@ -393,22 +389,22 @@ static void Mini_Gimbal_Init(void)
     first_order_filter_init(&minigimbal_filter.auto_yaw_angle_set, 0.01f, 0.08f);
     first_order_filter_init(&minigimbal_filter.auto_pitch_angle_set, 0.01f, 0.12f);
 
-    /* 初始化回中状�?*/
+    /* 初始化回中状态 */
     minigimbal.mini_yaw_is_back = 0;
     minigimbal.mini_pitch_is_back = 0;
     minigimbal.last_mode = MINI_GIMBAL_RELAX;
 
-    /* 设置编码器零位偏�?*/
+    /* 设置编码器零位偏置 */
     minigimbal.yaw.motor_info.offset_ecd = 7050;
     minigimbal.pitch.motor_info.offset_ecd = 4955;
 }
 
-/* 小云台模式设置：根据右拨杆切换失能、遥控和全云台模�?*/
-static void Mini_Gimbal_Mode_Set(void)
+/* 小云台模式设置：根据右拨杆切换失能、遥控和全云台模式 */
+static void mini_gimbal_mode_set(void)
 {
     switch (rc_ctrl.rc.s[RC_s_R])
     {
-        /* 右拨杆下：整机失�?*/
+        /* 右拨杆下：整机失能 */
         case RC_SW_DOWN:
         {
             minigimbal.mode = MINI_GIMBAL_RELAX;
@@ -459,12 +455,12 @@ static void Mini_Gimbal_Mode_Set(void)
 }
 
 /* CAN 发送：下发 Yaw、Pitch 和发射机构控制量 */
-static void Mini_Gimbal_Can_Send(void)
+static void mini_gimbal_can_send(void)
 {
-    /* 发�?Yaw 电机控制�?*/
+    /* 发送 Yaw 电机控制量 */
     Can_Send_Dji_Motor(CAN_1, CAN_DJI_MOTOR_0x2FF_ID, minigimbal.yaw.give_current, 0, 0, 0);
 
-    /* 计算 Pitch 重力补偿并发�?DM 电机控制�?*/
+    /* 计算 Pitch 重力补偿并发送 DM 电机控制量 */
     if (patrol_state.detect_flag == 1) {
         minigimbal.pitch_torque =
             PITCH_GRAVITY_RATIO * cosf(minigimbal.pitch.relative_angle_get * 0.0174533f);
@@ -489,7 +485,7 @@ static void Mini_Gimbal_Can_Send(void)
             0);
     }
 
-    /* 降低发送频�?*/
+    /* 降低发送频率 */
     static uint8_t fire_can_tx_phase = 0;
     if (fire_can_tx_phase == 0U) {
         Can_Send_Dji_Motor(
@@ -512,10 +508,10 @@ static void Mini_Gimbal_Can_Send(void)
 }
 
 
-/* Yaw 回中处理：未到位时持续拉回零�?*/
-static void Mini_Yaw_Back_Handle(void)
+/* Yaw 回中处理：未到位时持续拉回零位 */
+static void mini_gimbal_yaw_back_handle(void)
 {
-    /* 回中到位后置位标�?*/
+    /* 回中到位后置位标志 */
     if (minigimbal.yaw.relative_angle_get >= (YAW_BACK_ANGLE - 0.5f) &&
         minigimbal.yaw.relative_angle_get <= (YAW_BACK_ANGLE + 0.5f))
     {
@@ -523,15 +519,15 @@ static void Mini_Yaw_Back_Handle(void)
     }
     else
     {
-        /* 未回中时继续给零位目�?*/
+        /* 未回中时继续给零位目标 */
         minigimbal.yaw.relative_angle_set = YAW_BACK_ANGLE;
     }
 }
 
-/* Pitch 回中处理：未到位时持续拉回零�?*/
-static void Mini_Pitch_Back_Handle(void)
+/* Pitch 回中处理：未到位时持续拉回零位 */
+static void mini_gimbal_pitch_back_handle(void)
 {
-    /* 回中到位后置位标�?*/
+    /* 回中到位后置位标志 */
     if (minigimbal.pitch.relative_angle_get >= (PITCH_BACK_ANGLE - 5.5f) &&
         minigimbal.pitch.relative_angle_get <= (PITCH_BACK_ANGLE + 5.5f))
     {
@@ -539,13 +535,13 @@ static void Mini_Pitch_Back_Handle(void)
     }
     else
     {
-        /* 未回中时继续给零位目�?*/
+        /* 未回中时继续给零位目标 */
         minigimbal.pitch.relative_angle_set = PITCH_BACK_ANGLE;
     }
 }
 
-/* 手动控制处理：根据遥控量更新 Yaw �?Pitch 目标�?*/
-static void Mini_Gimbal_Active_Handle(void)
+/* 手动控制处理：根据遥控量更新 Yaw 和 Pitch 目标角 */
+static void mini_gimbal_active_handle(void)
 {
     /* 根据遥控输入累加角度目标 */
     minigimbal.yaw.relative_angle_set +=
@@ -553,21 +549,21 @@ static void Mini_Gimbal_Active_Handle(void)
     minigimbal.pitch.relative_angle_set +=
         (float32_t)rc_ctrl.rc.ch[MINI_PITCH_CHANNEL] * RC_TO_PITCH * MINI_GIMBAL_RC_MOVE_RATIO_PIT;
 
-    /* 对目标角度进行机械限位保�?*/
+    /* 对目标角度进行机械限位保护 */
     minigimbal.yaw.relative_angle_set =
         fp32_constrain(minigimbal.yaw.relative_angle_set, MINI_YAW_MIN_ANGLE, MINI_YAW_MAX_ANGLE);
     minigimbal.pitch.relative_angle_set =
         fp32_constrain(minigimbal.pitch.relative_angle_set, MINI_PITCH_MIN_ANGLE, MINI_PITCH_MAX_ANGLE);
 }
 
-/* 巡逻处理：更新小云台和�?Yaw 的巡逻目�?*/
-static void Mini_Gimbal_Patrol_Handle(void)
+/* 巡逻处理：更新小云台和大 Yaw 的巡逻目标 */
+static void mini_gimbal_patrol_handle(void)
 {
     fp32 pitchMin = 0.0f;
     fp32 pitchMax = 0.0f;
     fp32 pitchPatrolSpeed = 0.0f;
 
-    /* 根据巡逻模式加载对应的巡逻参�?*/
+    /* 根据巡逻模式加载对应的巡逻参数 */
     switch (modecontrol.patrol_Mode)
     {
         case PATROL_NORMAL:
@@ -601,7 +597,7 @@ static void Mini_Gimbal_Patrol_Handle(void)
         return;
     }
 
-    /* 更新 Pitch 轴巡逻目�?*/
+    /* 更新 Pitch 轴巡逻目标 */
     switch (patrol_state.pitch)
     {
         case GIMBAL_UP:
@@ -626,17 +622,17 @@ static void Mini_Gimbal_Patrol_Handle(void)
     }
 }
 
-/* 自动射击处理：有目标时跟踪，无目标时退回巡�?*/
-static void Mini_Gimbal_Auto_Shoot_Handle(void)
+/* 自动射击处理：有目标时跟踪，无目标时退回巡逻 */
+static void mini_gimbal_auto_shoot_handle(void)
 {
-    Main_Yaw_Auto_Ctrl();
+    mini_gimbal_main_yaw_auto_ctrl();
 
     /* 有目标锁定时进入自动跟踪，自瞄优先级高于大Yaw定点 */
     if (gimbal_ctrl.target_lock == 0x31)
     {
         patrol_state.last_mode = 1;
 
-        /* Yaw 超出机械限位时退出自动跟�?*/
+        /* Yaw 超出机械限位时退出自动跟踪 */
         if (minigimbal.yaw.relative_angle_get   >= MINI_YAW_MAX_ANGLE   ||
             minigimbal.yaw.relative_angle_get   <= MINI_YAW_MIN_ANGLE   ||
             minigimbal.pitch.relative_angle_get >= MINI_PITCH_MAX_ANGLE ||
@@ -646,7 +642,7 @@ static void Mini_Gimbal_Auto_Shoot_Handle(void)
             minigimbal.yaw.relative_angle_set = YAW_BACK_ANGLE;
             if (minigimbal.mode == MINI_GIMBAL_RC)
             {
-                Mini_Gimbal_Patrol_Handle();
+                mini_gimbal_patrol_handle();
             }
         }
         else
@@ -658,7 +654,7 @@ static void Mini_Gimbal_Auto_Shoot_Handle(void)
         patrol_state.last_detect_time = HAL_GetTick();
         patrol_state.detect_flag = 1;
     }
-    /* 丢失目标时等待超时，再切回巡�?*/
+    /* 丢失目标时等待超时，再切回巡逻 */
     else
     {
         if (patrol_state.last_mode == 1)
@@ -672,14 +668,14 @@ static void Mini_Gimbal_Auto_Shoot_Handle(void)
             patrol_state.detect_flag = 0;
             if (minigimbal.mode == MINI_GIMBAL_RC)
             {
-                Mini_Gimbal_Patrol_Handle();
+                mini_gimbal_patrol_handle();
             }
         }
     }
 }
 
-/* 失能处理：清空控制量并关闭发射机构输�?*/
-static void Mini_Gimbal_Relax_Handle(void)
+/* 失能处理：清空控制量并关闭发射机构输出 */
+static void mini_gimbal_relax_handle(void)
 {
     /* 清零云台与视觉控制量 */
     minigimbal.yaw.give_current = 0;
@@ -712,15 +708,15 @@ static void Mini_Gimbal_Relax_Handle(void)
     Launcher_Relax_Handle();
 }
 
-/* 闭环控制计算：根据控制方式计�?Yaw 电流�?Pitch 目标速度 */
-static void Mini_Gimbal_Ctrl_Loop_Cal(int mode)
+/* 闭环控制计算：根据控制方式计算 Yaw 电流和 Pitch 目标速度 */
+static void mini_gimbal_control_loop_calculate(int mode)
 {
-    /* 手动绝对角模�?*/
+    /* 手动绝对角模式 */
     if (mode == MINI_ABSOLUTE_CTRL)
     {
         if (minigimbal.mode == MINI_GIMBAL_RC) Launcher_Relax_Handle();
 
-        /* Yaw 角度环与速度�?*/
+        /* Yaw 角度环与速度环 */
         minigimbal.yaw.speed_set = -pid_loop_calc(
             &minigimbal.yaw.angle_p,
             minigimbal.yaw.relative_angle_get,
@@ -734,16 +730,16 @@ static void Mini_Gimbal_Ctrl_Loop_Cal(int mode)
             minigimbal_filter.yaw_speed_get.out,
             minigimbal_filter.yaw_speed_set.out);
 
-        /* Pitch 角度�?*/
+        /* Pitch 角度环 */
         minigimbal.pitch.target_speed = pid_calc(
             &minigimbal.pitch.angle_p,
             minigimbal.pitch.relative_angle_get,
             minigimbal.pitch.relative_angle_set);
     }
-    /* �?Yaw 回中模式 */
+    /* 仅 Yaw 回中模式 */
     else if (mode == MINI_ONLY_YAW)
     {
-        /* Yaw 角度环与速度�?*/
+        /* Yaw 角度环与速度环 */
         minigimbal.yaw.speed_set = -pid_loop_calc(
             &minigimbal.yaw.angle_p,
             minigimbal.yaw.relative_angle_get,
@@ -774,7 +770,7 @@ static void Mini_Gimbal_Ctrl_Loop_Cal(int mode)
             minigimbal.yaw.motor_info.speed_rpm,
             minigimbal.yaw.speed_set);
 
-        /* 自动模式下的 Pitch 角度�?*/
+        /* 自动模式下的 Pitch 角度环 */
         first_order_filter_cali(&minigimbal_filter.auto_pitch_angle_set, minigimbal.pitch.absolute_angle_set);
         minigimbal.pitch.target_speed = pid_calc(
             &minigimbal.pitch.auto_angle_p,
@@ -783,16 +779,16 @@ static void Mini_Gimbal_Ctrl_Loop_Cal(int mode)
     }
 }
 
-/* 信息更新：同�?IMU、编码器和视觉上报数�?*/
-static void Mini_Gimbal_Info_Update(void)
+/** @brief 更新姿态、视觉及比赛上报信息 */
+void mini_gimbal_info_update(void)
 {
-    /* 更新 Pitch 绝对角与相对�?*/
+    /* 更新 Pitch 绝对角与相对角 */
     minigimbal.pitch.absolute_angle_get = (fp32)INS_angle[1] * MOTOR_RAD_TO_ANGLE;
     minigimbal.pitch.relative_angle_get = Motor_Ecd_to_Angle_Change(
         (uint16_t)minigimbal.motor_pitch.position,
         minigimbal.pitch.motor_info.offset_ecd);
 
-    /* 更新 Yaw 绝对角与相对�?*/
+    /* 更新 Yaw 绝对角与相对角 */
     minigimbal.yaw.absolute_angle_get = (fp32)INS_angle[0] * MOTOR_RAD_TO_ANGLE;
     minigimbal.yaw.relative_angle_get = -Motor_Ecd_to_Angle_Change(
         minigimbal.yaw.motor_info.ecd,
@@ -802,7 +798,7 @@ static void Mini_Gimbal_Info_Update(void)
     minigimbal.absolute_ecd_yaw = (fp32)INS_gyro[0];
     minigimbal.absolute_ecd_pitch = (fp32)INS_gyro[1];
 
-    /* 填充视觉发送数�?*/
+    /* 填充视觉发送数据 */
     vision_data.yaw = minigimbal.yaw.absolute_angle_get;
     vision_data.pitch = minigimbal.pitch.absolute_angle_get;
     vision_data.roll = (fp32)INS_angle[2] * MOTOR_RAD_TO_ANGLE;
@@ -816,7 +812,7 @@ static void Mini_Gimbal_Info_Update(void)
     vision_data.shoot_sta = (competition.enemy_outpost_hp <= 0) ? 1 : 0;
     vision_data.mini2main_diff = minigimbal.yaw.relative_angle_get;
 
-    /* 上报视觉与比赛信�?*/
+    /* 上报视觉与比赛信息 */
     rm_queue_data(VISION_ID, &vision_data, sizeof(vision_t));
     update_competition_info();
     if (HAL_GetTick() - last_competition_info_tx_tick >= BOARD_CAN2_TX_PERIOD_MS)
@@ -826,10 +822,10 @@ static void Mini_Gimbal_Info_Update(void)
     }
 }
 
-/* 掉线处理：离线时回退到安全状�?*/
-void Device_Offline_Handle(void)
+/* 掉线处理：离线时回退到安全状态 */
+static void mini_gimbal_device_offline_handle(void)
 {
-    /* 遥控离线时直接失�?*/
+    /* 遥控离线时直接失能 */
     // if (get_detect_status(DETECT_REMOTE) == OFFLINE)
     // {
     //     minigimbal.mode = MINI_GIMBAL_RELAX;
@@ -853,7 +849,7 @@ void Device_Offline_Handle(void)
         auto_chassis_ctrl.vy = 0;
     }
 
-    /* 小云台电机离线时退回失能模�?*/
+    /* 小云台电机离线时退回失能模式 */
     if (get_detect_status(DETECT_MINI_GIMBAL_PITCH) == OFFLINE ||
         get_detect_status(DETECT_MINI_GIMBAL_YAW) == OFFLINE)
     {
@@ -862,8 +858,8 @@ void Device_Offline_Handle(void)
     }
 }
 
-/* 导航转发数据接收：从大YawC�?CAN 接收导航命令并更新全局结构�?*/
-static void Nav_Forward_Update(void)
+/* 导航转发数据接收：从大 Yaw CAN 接收导航命令并更新全局结构体 */
+static void mini_gimbal_nav_forward_update(void)
 {
     if (nav_chassis_ctrl_rx->update_flag)
     {
@@ -882,10 +878,36 @@ static void Nav_Forward_Update(void)
     }
 }
 
+/* ================================ 对外接口 ================================ */
+void mini_gimbal_chassis_debug_update(uint8_t *uart_buffer)
+{
+    uint8_t length = uart_buffer[2];
+
+    if(length > (CHASSIS_DEBUG_BUFFER_SIZE - 5U)) {
+        return;
+    }
+
+    if(length != sizeof(Chassis_Debug_Info_t)) {
+        return;
+    }
+
+    if(uart_buffer[0] != 'h' ||
+       uart_buffer[1] != CHASSIS_DEBUG ||
+       uart_buffer[length + 4] != 'j') {
+        return;
+    }
+
+    if(uart_buffer[length + 3] != get_CRC8_check_sum(uart_buffer + 3, length, 0xff)) {
+        return;
+    }
+
+    memcpy((void *)&chassis_debug, uart_buffer + 3, sizeof(Chassis_Debug_Info_t));
+}
+
 /** @brief 初始化小云台控制模块及通信实例 */
 void mini_gimbal_init(void)
 {
-    Mini_Gimbal_Init();
+    mini_gimbal_state_init();
     Launcher_Init();
     usart1_init(chassis_debug_rx_buf, CHASSIS_DEBUG_BUFFER_SIZE);
 
@@ -898,23 +920,18 @@ void mini_gimbal_init(void)
     nav_posture_cmd_rx = CANCommInit(&nav_posture_cmd_rx_config);
 }
 
-/** @brief 更新姿态、视觉及比赛上报信息 */
-void mini_gimbal_info_update(void)
-{
-    Mini_Gimbal_Info_Update();
-}
 
 /** @brief 执行一轮小云台、发射机构和底盘联动控制 */
 void mini_gimbal_control_update(void)
 {
-    Mini_Gimbal_Mode_Set();
+    mini_gimbal_mode_set();
     Launcher_Mode_Set();
-    Chassis_Mode_Set();
-    Device_Offline_Handle();
+    mini_gimbal_chassis_mode_set();
+    mini_gimbal_device_offline_handle();
 
     memcpy(&main_yaw_data_rad, CANCommGet(yaw_receive), sizeof(float));
     main_yaw_data = main_yaw_data_rad * MOTOR_RAD_TO_ANGLE;
-    Nav_Forward_Update();
+    mini_gimbal_nav_forward_update();
 
     chassis_ctrl.chassis_online =
         (Referee.GameRobotStat.power_management_chassis_output == 0) ? 0 : 1;
@@ -923,7 +940,7 @@ void mini_gimbal_control_update(void)
     {
         case MINI_GIMBAL_RELAX:
         {
-            Mini_Gimbal_Relax_Handle();
+            mini_gimbal_relax_handle();
             break;
         }
 
@@ -931,17 +948,17 @@ void mini_gimbal_control_update(void)
         {
             if (minigimbal.mini_yaw_is_back == 0)
             {
-                Mini_Yaw_Back_Handle();
-                Mini_Gimbal_Ctrl_Loop_Cal(MINI_ONLY_YAW);
+                mini_gimbal_yaw_back_handle();
+                mini_gimbal_control_loop_calculate(MINI_ONLY_YAW);
             }
             else if (imu_done_flag == 0)
             {
-                Mini_Gimbal_Ctrl_Loop_Cal(MINI_ONLY_YAW);
+                mini_gimbal_control_loop_calculate(MINI_ONLY_YAW);
             }
             else if (minigimbal.mini_pitch_is_back == 0)
             {
-                Mini_Pitch_Back_Handle();
-                Mini_Gimbal_Ctrl_Loop_Cal(MINI_ABSOLUTE_CTRL);
+                mini_gimbal_pitch_back_handle();
+                mini_gimbal_control_loop_calculate(MINI_ABSOLUTE_CTRL);
             }
             else
             {
@@ -953,20 +970,20 @@ void mini_gimbal_control_update(void)
 
         case MINI_GIMBAL_RC:
         {
-            Chassis_Handle();
+            mini_gimbal_chassis_handle();
             if (minigimbal.mini_yaw_is_back == 1 &&
                 minigimbal.mini_pitch_is_back == 1 &&
                 imu_done_flag == 1)
             {
                 if (chassis_ctrl.mode == CHASSIS_AUTO)
                 {
-                    Mini_Gimbal_Auto_Shoot_Handle();
-                    Mini_Gimbal_Ctrl_Loop_Cal(
+                    mini_gimbal_auto_shoot_handle();
+                    mini_gimbal_control_loop_calculate(
                         patrol_state.detect_flag == 1 ? MINI_AUTO_CTRL : MINI_ABSOLUTE_CTRL);
                 }
                 else
                 {
-                    Mini_Gimbal_Ctrl_Loop_Cal(MINI_ABSOLUTE_CTRL);
+                    mini_gimbal_control_loop_calculate(MINI_ABSOLUTE_CTRL);
                 }
             }
             else
@@ -979,20 +996,20 @@ void mini_gimbal_control_update(void)
 
         case MINI_GIMBAL_FULL:
         {
-            Chassis_Handle();
+            mini_gimbal_chassis_handle();
             if (minigimbal.mini_yaw_is_back == 1 &&
                 minigimbal.mini_pitch_is_back == 1 &&
                 imu_done_flag == 1)
             {
-                Mini_Gimbal_Auto_Shoot_Handle();
+                mini_gimbal_auto_shoot_handle();
                 if (patrol_state.detect_flag == 1)
                 {
-                    Mini_Gimbal_Ctrl_Loop_Cal(MINI_AUTO_CTRL);
+                    mini_gimbal_control_loop_calculate(MINI_AUTO_CTRL);
                 }
                 else
                 {
-                    Mini_Gimbal_Active_Handle();
-                    Mini_Gimbal_Ctrl_Loop_Cal(MINI_ABSOLUTE_CTRL);
+                    mini_gimbal_active_handle();
+                    mini_gimbal_control_loop_calculate(MINI_ABSOLUTE_CTRL);
                 }
             }
             else
@@ -1005,7 +1022,7 @@ void mini_gimbal_control_update(void)
     }
 
     Launcher_Control();
-    Mini_Gimbal_Can_Send();
+    mini_gimbal_can_send();
     chassis_ctrl.yaw_angle = main_yaw_dir;
     chassis_ctrl.yaw_ref = main_yaw_data;
     chassis_ctrl.chassis_remain_energy = Referee.Buff.remaining_energy;
