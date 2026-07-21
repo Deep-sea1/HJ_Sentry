@@ -8,17 +8,16 @@
 #include "queue.h"
 #include "bsp_can.h"
 #include "string.h"
-#include "yaw_task.h"
+#include "yaw.h"
 #include  "dm_motor.h"
 #include "chassis.h"
-#include "cap_task.h"
+#include "cap.h"
 #include "can_common.h"
 #include "walt_meter.h"
 #include "power_meter.h"
 
 
-extern Yaw_t yaw;
-WaltMeter_t WaltMeter;
+static WaltMeter_t WaltMeter;
 static uint8_t idx = 0;
 
 CANCommInstance *register_can_comm[MAX_CAN_COMM_COUNT]={NULL};

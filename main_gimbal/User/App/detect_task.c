@@ -2,6 +2,9 @@
 #include "../Service/Detect/detect.h"
 #include "cmsis_os.h"
 
+/* ================================ 函数声明 ================================ */
+void Detect_Task(void const *pvParameters);
+
 /**
  * @brief  离线检测任务入口
  * @note   任务层只负责编排调度；设备表、超时判断和告警输出由 Detect 服务完成。

@@ -18,7 +18,7 @@
 #include "struct_typedef.h"
 #include "motor_related_param.h"
 #include "bsp_can.h"
-#include "yaw_task.h"
+#include "yaw.h"
 
 /* ================================ 枚举类型定义 ================================ */
 

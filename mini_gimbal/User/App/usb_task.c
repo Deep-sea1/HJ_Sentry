@@ -3,6 +3,9 @@
 #include "usb_device.h"
 #include "stdio.h"
 
+/* ================================ 函数声明 ================================ */
+_Noreturn void USB_Task(void const *argument);
+
 /* ================================ 局部变量 ================================ */
 static uint8_t usb_buf[128];
 

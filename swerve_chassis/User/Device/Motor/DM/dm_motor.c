@@ -10,7 +10,7 @@
 #include "dm_motor.h"
 #include "user_lib.h"
 #include "detect.h"
-#include "yaw_task.h"
+#include "yaw.h"
 
 /* ================================ 宏定义 ================================ */
 
@@ -155,7 +155,7 @@ void DM_MIT_Ctrl_Motor(CAN_HandleTypeDef *hcan, uint16_t id, fp32 _pos, fp32 _ve
     }
 }
 
-int status;  /**< DM电机状态标志 */
+static int status;  /**< DM电机状态标志 */
 
 /**
  * @brief  解码DM电机CAN反馈数据

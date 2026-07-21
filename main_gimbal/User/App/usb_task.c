@@ -2,6 +2,9 @@
 #include "cmsis_os.h"
 #include "host_protocol.h"
 
+/* ================================ 函数声明 ================================ */
+_Noreturn void USB_Task(void const *argument);
+
 static uint8_t usb_buf[128];
 
 extern QueueHandle_t CDC_send_queue;
