@@ -92,13 +92,13 @@
 /* Pitch 轴重力补偿系数 */
 #define PITCH_GRAVITY_RATIO                 0.8f
 
-/* HJ_MPC Yaw 前馈参数：初始为零，板测后再逐步标定 */
-#define HJ_MPC_YAW_VEL_TO_DPS_GAIN          1.0f
-#define HJ_MPC_YAW_VEL_FF_GAIN              0.0f
-#define HJ_MPC_YAW_ACC_FF_GAIN              0.0f
-#define HJ_MPC_YAW_REF_VEL_MAX              720.0f
-#define HJ_MPC_YAW_REF_ACC_MAX              7200.0f
-#define HJ_MPC_YAW_FF_CURRENT_MAX           3000.0f
+/* MPC Yaw 前馈参数：初始为零，板测后再逐步标定 */
+#define MPC_YAW_VEL_TO_DPS_GAIN          1.0f
+#define MPC_YAW_VEL_FF_GAIN              0.0f
+#define MPC_YAW_ACC_FF_GAIN              0.0f
+#define MPC_YAW_REF_VEL_MAX              720.0f
+#define MPC_YAW_REF_ACC_MAX              7200.0f
+#define MPC_YAW_FF_CURRENT_MAX           3000.0f
 /* ================================ 枚举定义 ================================ */
 /* 底盘工作模式 */
 typedef enum
@@ -145,12 +145,12 @@ typedef enum
 /* ================================ 结构体定义 ================================ */
 typedef struct
 {
-    fp32 velocity_ref;
-    fp32 acceleration_ref;
+    fp32 vel_ref;
+    fp32 acc_ref;
     fp32 pid_current;
     fp32 ff_current;
     fp32 final_current;
-} HJ_MPC_Yaw_t;
+} MPC_Yaw_t;
 
 /* 小云台主控制结构 */
 typedef struct
@@ -160,7 +160,7 @@ typedef struct
 
     Mini_Gimbal_Motor_t yaw;
     Mini_Gimbal_Motor_t pitch;
-    HJ_MPC_Yaw_t yaw_mpc;
+    MPC_Yaw_t yaw_mpc;
 
     DM_Motor_t motor_pitch;
     PID_t pitch_angle_pid;

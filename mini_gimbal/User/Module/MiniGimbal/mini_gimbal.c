@@ -28,9 +28,9 @@ static void mini_gimbal_patrol_handle(void);
 static void mini_gimbal_auto_shoot_handle(void);
 static void mini_gimbal_relax_handle(void);
 static void mini_gimbal_control_loop_calculate(int mode);
-static void mini_gimbal_hj_mpc_reset(void);
-static void mini_gimbal_hj_mpc_auto_control_calculate(void);
-static void mini_gimbal_auto_control_select(void);
+static void mini_gimbal_hj_mpc_control_loop_calculate(int mode);
+static void mini_gimbal_control_loop_select(int mode);
+static void mini_gimbal_mpc_reset(void);
 static void mini_gimbal_device_offline_handle(void);
 static void mini_gimbal_nav_forward_update(void);
 void mini_gimbal_chassis_debug_update(uint8_t *uart_buffer);
@@ -394,7 +394,7 @@ static void mini_gimbal_state_init(void)
     first_order_filter_init(&minigimbal_filter.auto_pitch_angle_set, 0.01f, 0.12f);
 
     /* 初始化 HJ_MPC 状态与回中状态 */
-    mini_gimbal_hj_mpc_reset();
+    mini_gimbal_mpc_reset();
     minigimbal.mini_yaw_is_back = 0;
     minigimbal.mini_pitch_is_back = 0;
     minigimbal.last_mode = MINI_GIMBAL_RELAX;
@@ -686,15 +686,18 @@ static void mini_gimbal_relax_handle(void)
     minigimbal.yaw.give_current = 0;
     minigimbal.pitch.target_speed = 0;
     minigimbal.pitch.gravity_torque = 0;
-    // gimbal_ctrl.pitch = 0;
-    // gimbal_ctrl.yaw = 0;
-    // gimbal_ctrl.main_yaw = 0;
     gimbal_ctrl.fire_command = 0;
     gimbal_ctrl.fire_mode = Fire_OFF;
     gimbal_ctrl.target_lock = 0;
-    gimbal_ctrl.yaw_velocity = 0.0f;
-    gimbal_ctrl.yaw_acceleration = 0.0f;
-    mini_gimbal_hj_mpc_reset();
+    // gimbal_ctrl.yaw = 0;
+    // gimbal_ctrl.yaw_vel = 0.0f;
+    // gimbal_ctrl.yaw_acc = 0.0f;
+    // gimbal_ctrl.pitch = 0;
+    // gimbal_ctrl.pitch_vel = 0.0f;
+    // gimbal_ctrl.pitch_acc = 0.0f;
+    // gimbal_ctrl.main_yaw = 0;
+
+    mini_gimbal_mpc_reset();
 
     /* 清零底盘与模式控制量 */
     // auto_chassis_ctrl.vx = 0;
@@ -716,56 +719,118 @@ static void mini_gimbal_relax_handle(void)
     Launcher_Relax_Handle();
 }
 
-static void mini_gimbal_hj_mpc_reset(void)
+static void mini_gimbal_mpc_reset(void)
 {
     memset(&minigimbal.yaw_mpc, 0, sizeof(minigimbal.yaw_mpc));
 }
 
-/* HJ_MPC 自动控制：Yaw 双环 PID 加目标速度、加速度前馈，Pitch 保持原自动角度环 */
-static void mini_gimbal_hj_mpc_auto_control_calculate(void)
+/* HJ_MPC 控制：覆盖原 PID 的绝对角、仅 Yaw 回中和自动瞄准三种模式。 */
+static void mini_gimbal_hj_mpc_control_loop_calculate(int mode)
 {
+    PID_t *yaw_angle_pid;
+    PID_t *yaw_speed_pid;
+    fp32 yaw_angle_get;
+    fp32 yaw_angle_set;
     fp32 yaw_speed_set;
+    fp32 yaw_speed_max;
+    fp32 yaw_speed_sign;
 
-    first_order_filter_cali(&minigimbal_filter.auto_yaw_angle_set, minigimbal.yaw.absolute_angle_set);
-    yaw_speed_set = pid_loop_calc(
-        &minigimbal.yaw.auto_angle_p,
-        minigimbal.yaw.absolute_angle_get,
-        minigimbal_filter.auto_yaw_angle_set.out,
+    switch (mode)
+    {
+        case MINI_ABSOLUTE_CTRL:
+            if (minigimbal.mode == MINI_GIMBAL_RC) Launcher_Relax_Handle();
+            yaw_angle_pid = &minigimbal.yaw.angle_p;
+            yaw_speed_pid = &minigimbal.yaw.speed_p;
+            yaw_angle_get = minigimbal.yaw.relative_angle_get;
+            yaw_angle_set = minigimbal.yaw.relative_angle_set;
+            yaw_speed_sign = -1.0f;
+            yaw_speed_max = MINI_GIMBAL_YAW_SPEED_MAX_OUT;
+            minigimbal.yaw_mpc.vel_ref = 0.0f;
+            minigimbal.yaw_mpc.acc_ref = 0.0f;
+            minigimbal.pitch.target_speed = pid_calc(
+                &minigimbal.pitch.angle_p,
+                minigimbal.pitch.relative_angle_get,
+                minigimbal.pitch.relative_angle_set);
+            break;
+
+        case MINI_ONLY_YAW:
+            yaw_angle_pid = &minigimbal.yaw.angle_p;
+            yaw_speed_pid = &minigimbal.yaw.speed_p;
+            yaw_angle_get = minigimbal.yaw.relative_angle_get;
+            yaw_angle_set = 0.0f;
+            yaw_speed_sign = -1.0f;
+            yaw_speed_max = MINI_GIMBAL_YAW_SPEED_MAX_OUT;
+            minigimbal.yaw_mpc.vel_ref = 0.0f;
+            minigimbal.yaw_mpc.acc_ref = 0.0f;
+            minigimbal.pitch.target_speed = 0.0f;
+            break;
+
+        case MINI_AUTO_CTRL:
+            first_order_filter_cali(&minigimbal_filter.auto_yaw_angle_set, minigimbal.yaw.absolute_angle_set);
+            yaw_angle_pid = &minigimbal.yaw.auto_angle_p;
+            yaw_speed_pid = &minigimbal.yaw.auto_speed_p;
+            yaw_angle_get = minigimbal.yaw.absolute_angle_get;
+            yaw_angle_set = minigimbal_filter.auto_yaw_angle_set.out;
+            yaw_speed_sign = 1.0f;
+            yaw_speed_max = MINI_GIMBAL_YAW_AUTO_SPEED_MAX_OUT;
+            minigimbal.yaw_mpc.vel_ref = fp32_constrain(
+                gimbal_ctrl.yaw_vel,
+                -MPC_YAW_REF_VEL_MAX,
+                MPC_YAW_REF_VEL_MAX);
+            minigimbal.yaw_mpc.acc_ref = fp32_constrain(
+                gimbal_ctrl.yaw_acc,
+                -MPC_YAW_REF_ACC_MAX,
+                MPC_YAW_REF_ACC_MAX);
+            first_order_filter_cali(&minigimbal_filter.auto_pitch_angle_set, minigimbal.pitch.absolute_angle_set);
+            minigimbal.pitch.target_speed = pid_calc(
+                &minigimbal.pitch.auto_angle_p,
+                minigimbal.pitch.absolute_angle_get,
+                minigimbal_filter.auto_pitch_angle_set.out);
+            break;
+
+        default:
+            return;
+    }
+
+    yaw_speed_set = yaw_speed_sign * pid_loop_calc(
+        yaw_angle_pid,
+        yaw_angle_get,
+        yaw_angle_set,
         180,
         -180);
 
-    minigimbal.yaw_mpc.velocity_ref = fp32_constrain(
-        gimbal_ctrl.yaw_velocity,
-        -HJ_MPC_YAW_REF_VEL_MAX,
-        HJ_MPC_YAW_REF_VEL_MAX);
-    minigimbal.yaw_mpc.acceleration_ref = fp32_constrain(
-        gimbal_ctrl.yaw_acceleration,
-        -HJ_MPC_YAW_REF_ACC_MAX,
-        HJ_MPC_YAW_REF_ACC_MAX);
+    minigimbal.yaw_mpc.vel_ref = fp32_constrain(
+        gimbal_ctrl.yaw_vel,
+        -MPC_YAW_REF_VEL_MAX,
+        MPC_YAW_REF_VEL_MAX);
+    minigimbal.yaw_mpc.acc_ref = fp32_constrain(
+        gimbal_ctrl.yaw_acc,
+        -MPC_YAW_REF_ACC_MAX,
+        MPC_YAW_REF_ACC_MAX);
 
     minigimbal.yaw.speed_set = yaw_speed_set +
-        minigimbal.yaw_mpc.velocity_ref * HJ_MPC_YAW_VEL_TO_DPS_GAIN;
+        minigimbal.yaw_mpc.vel_ref * MPC_YAW_VEL_TO_DPS_GAIN;
     minigimbal.yaw.speed_set = fp32_constrain(
         minigimbal.yaw.speed_set,
-        -(fp32)MINI_GIMBAL_YAW_AUTO_ANGLE_MAX_OUT,
-        MINI_GIMBAL_YAW_AUTO_ANGLE_MAX_OUT);
+        -yaw_speed_max,
+        yaw_speed_max);
 
     minigimbal.yaw_mpc.pid_current = -pid_calc(
-        &minigimbal.yaw.auto_speed_p,
+        yaw_speed_pid,
         INS_gyro[0] * MOTOR_RAD_TO_ANGLE,
         minigimbal.yaw.speed_set);
     minigimbal.yaw_mpc.ff_current = -(
-        HJ_MPC_YAW_ACC_FF_GAIN * minigimbal.yaw_mpc.acceleration_ref +
-        HJ_MPC_YAW_VEL_FF_GAIN * minigimbal.yaw_mpc.velocity_ref);
+        MPC_YAW_ACC_FF_GAIN * minigimbal.yaw_mpc.acc_ref +
+        MPC_YAW_VEL_FF_GAIN * minigimbal.yaw_mpc.vel_ref);
     minigimbal.yaw_mpc.ff_current = fp32_constrain(
         minigimbal.yaw_mpc.ff_current,
-        -HJ_MPC_YAW_FF_CURRENT_MAX,
-        HJ_MPC_YAW_FF_CURRENT_MAX);
+        -MPC_YAW_FF_CURRENT_MAX,
+        MPC_YAW_FF_CURRENT_MAX);
     minigimbal.yaw_mpc.final_current = minigimbal.yaw_mpc.pid_current + minigimbal.yaw_mpc.ff_current;
     minigimbal.yaw_mpc.final_current = fp32_constrain(
         minigimbal.yaw_mpc.final_current,
-        -(fp32)MINI_GIMBAL_YAW_AUTO_SPEED_MAX_OUT,
-        MINI_GIMBAL_YAW_AUTO_SPEED_MAX_OUT);
+        -yaw_speed_max,
+        yaw_speed_max);
     minigimbal.yaw.give_current = (int16_t)minigimbal.yaw_mpc.final_current;
 
     first_order_filter_cali(&minigimbal_filter.auto_pitch_angle_set, minigimbal.pitch.absolute_angle_set);
@@ -775,11 +840,11 @@ static void mini_gimbal_hj_mpc_auto_control_calculate(void)
         minigimbal_filter.auto_pitch_angle_set.out);
 }
 
-/* 自动控制算法选择：只在此处切换原 PID 与 HJ_MPC。 */
-static void mini_gimbal_auto_control_select(void)
+/* 控制算法选择：只在此处切换原 PID 与 HJ_MPC。 */
+static void mini_gimbal_control_loop_select(int mode)
 {
-    // mini_gimbal_control_loop_calculate(MINI_AUTO_CTRL);
-    mini_gimbal_hj_mpc_auto_control_calculate();
+    mini_gimbal_control_loop_calculate(mode);
+    // mini_gimbal_hj_mpc_control_loop_calculate(mode);
 }
 
 /* 闭环控制计算：根据控制方式计算 Yaw 电流和 Pitch 目标速度 */
@@ -900,10 +965,10 @@ void mini_gimbal_info_update(void)
 static void mini_gimbal_device_offline_handle(void)
 {
     /* 遥控离线时直接失能 */
-    // if (get_detect_status(DETECT_REMOTE) == OFFLINE)
-    // {
-    //     minigimbal.mode = MINI_GIMBAL_RELAX;
-    // }
+    if (get_detect_status(DETECT_REMOTE) == OFFLINE)
+    {
+        minigimbal.mode = MINI_GIMBAL_RELAX;
+    }
 
     /* 自瞄离线时清空视觉控制量 */
     if (get_detect_status(DETECT_AUTO_AIM) == OFFLINE)
@@ -914,17 +979,17 @@ static void mini_gimbal_device_offline_handle(void)
         gimbal_ctrl.fire_command = 0;
         gimbal_ctrl.fire_mode = Fire_OFF;
         gimbal_ctrl.target_lock = 0;
-        gimbal_ctrl.yaw_velocity = 0.0f;
-        gimbal_ctrl.yaw_acceleration = 0.0f;
-        mini_gimbal_hj_mpc_reset();
+        gimbal_ctrl.yaw_vel = 0.0f;
+        gimbal_ctrl.yaw_acc = 0.0f;
+        mini_gimbal_mpc_reset();
     }
 
     /* 外置 IMU 离线时停止 HJ_MPC 前馈并等待姿态重新就绪 */
     if (get_detect_status(DETECT_EXTERNAL_IMU) == OFFLINE || imu_done_flag == 0)
     {
-        gimbal_ctrl.yaw_velocity = 0.0f;
-        gimbal_ctrl.yaw_acceleration = 0.0f;
-        mini_gimbal_hj_mpc_reset();
+        gimbal_ctrl.yaw_vel = 0.0f;
+        gimbal_ctrl.yaw_acc = 0.0f;
+        mini_gimbal_mpc_reset();
     }
 
     /* 自动底盘离线时清空自动速度目标 */
@@ -1034,16 +1099,16 @@ void mini_gimbal_control_update(void)
             if (minigimbal.mini_yaw_is_back == 0)
             {
                 mini_gimbal_yaw_back_handle();
-                mini_gimbal_control_loop_calculate(MINI_ONLY_YAW);
+                mini_gimbal_control_loop_select(MINI_ONLY_YAW);
             }
             else if (imu_done_flag == 0)
             {
-                mini_gimbal_control_loop_calculate(MINI_ONLY_YAW);
+                mini_gimbal_control_loop_select(MINI_ONLY_YAW);
             }
             else if (minigimbal.mini_pitch_is_back == 0)
             {
                 mini_gimbal_pitch_back_handle();
-                mini_gimbal_control_loop_calculate(MINI_ABSOLUTE_CTRL);
+                mini_gimbal_control_loop_select(MINI_ABSOLUTE_CTRL);
             }
             else
             {
@@ -1065,16 +1130,16 @@ void mini_gimbal_control_update(void)
                     mini_gimbal_auto_shoot_handle();
                     if (patrol_state.detect_flag == 1)
                     {
-                        mini_gimbal_auto_control_select();
+                        mini_gimbal_control_loop_select(MINI_AUTO_CTRL);
                     }
                     else
                     {
-                        mini_gimbal_control_loop_calculate(MINI_ABSOLUTE_CTRL);
+                        mini_gimbal_control_loop_select(MINI_ABSOLUTE_CTRL);
                     }
                 }
                 else
                 {
-                    mini_gimbal_control_loop_calculate(MINI_ABSOLUTE_CTRL);
+                    mini_gimbal_control_loop_select(MINI_ABSOLUTE_CTRL);
                 }
             }
             else
@@ -1095,12 +1160,12 @@ void mini_gimbal_control_update(void)
                 mini_gimbal_auto_shoot_handle();
                 if (patrol_state.detect_flag == 1)
                 {
-                    mini_gimbal_auto_control_select();
+                    mini_gimbal_control_loop_select(MINI_AUTO_CTRL);
                 }
                 else
                 {
                     mini_gimbal_active_handle();
-                    mini_gimbal_control_loop_calculate(MINI_ABSOLUTE_CTRL);
+                    mini_gimbal_control_loop_select(MINI_ABSOLUTE_CTRL);
                 }
             }
             else

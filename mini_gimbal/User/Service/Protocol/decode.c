@@ -231,16 +231,16 @@ static uint16_t decode_data_solve(uint8_t *frame)
             if (decode_receive_header.data_length == GIMBAL_CTRL_BASE_DATA_LEN)
             {
                 memcpy(&gimbal_ctrl, frame + index, GIMBAL_CTRL_BASE_DATA_LEN);
-                gimbal_ctrl.yaw_velocity = 0.0f;
-                gimbal_ctrl.yaw_acceleration = 0.0f;
+                gimbal_ctrl.yaw_vel = 0.0f;
+                gimbal_ctrl.yaw_acc = 0.0f;
                 detect_handle(DETECT_AUTO_AIM);
             }
             else if (decode_receive_header.data_length == GIMBAL_CTRL_MPC_DATA_LEN)
             {
                 gimbal_ctrl_info_t new_gimbal_ctrl;
                 memcpy(&new_gimbal_ctrl, frame + index, sizeof(new_gimbal_ctrl));
-                if (isfinite(new_gimbal_ctrl.yaw_velocity) &&
-                    isfinite(new_gimbal_ctrl.yaw_acceleration))
+                if (isfinite(new_gimbal_ctrl.yaw_vel) &&
+                    isfinite(new_gimbal_ctrl.yaw_acc))
                 {
                     memcpy(&gimbal_ctrl, &new_gimbal_ctrl, sizeof(gimbal_ctrl));
                     detect_handle(DETECT_AUTO_AIM);
