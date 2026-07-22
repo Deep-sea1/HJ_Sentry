@@ -463,7 +463,13 @@ static void mini_gimbal_mode_set(void)
 static void mini_gimbal_can_send(void)
 {
     /* 发送 Yaw 电机控制量 */
-    Can_Send_Dji_Motor(CAN_1, CAN_DJI_MOTOR_0x2FF_ID, minigimbal.yaw.give_current, 0, 0, 0);
+    Can_Send_Dji_Motor(
+        CAN_1,
+        CAN_DJI_MOTOR_0x2FE_ID,
+        minigimbal.yaw.give_current,
+        0,
+        0,
+        0);
 
     /* 计算 Pitch 重力补偿并发送 DM 电机控制量 */
     if (patrol_state.detect_flag == 1) {
@@ -922,7 +928,7 @@ static void mini_gimbal_control_loop_calculate(int mode)
 void mini_gimbal_info_update(void)
 {
     /* 更新 Pitch 绝对角与相对角 */
-    minigimbal.pitch.absolute_angle_get = (fp32)INS_angle[1] * MOTOR_RAD_TO_ANGLE;
+    minigimbal.pitch.absolute_angle_get = (fp32)INS_angle[2] * MOTOR_RAD_TO_ANGLE;
     minigimbal.pitch.relative_angle_get = Motor_Ecd_to_Angle_Change(
         (uint16_t)minigimbal.motor_pitch.position,
         minigimbal.pitch.motor_info.offset_ecd);

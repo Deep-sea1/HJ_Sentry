@@ -96,24 +96,17 @@ void ins_init(void)
 
 void ins_update(void)
 {
-    EXTERNAL_IMU external_imu;
+    INS_gyro[0] = External_IMU.gyro.x;
+    INS_gyro[1] = External_IMU.gyro.y;
+    INS_gyro[2] = External_IMU.gyro.z;
 
-    if (!External_IMU_GetSnapshot(&external_imu))
-    {
-        INS_gyro[0] = INS_gyro[1] = INS_gyro[2] = 0.0f;
-        imu_done_flag = 0;
-        return;
-    }
+    INS_quat[0] = External_IMU.q0;
+    INS_quat[1] = External_IMU.q1;
+    INS_quat[2] = External_IMU.q2;
+    INS_quat[3] = External_IMU.q3;
 
-    INS_quat[0] = external_imu.q0;
-    INS_quat[1] = external_imu.q1;
-    INS_quat[2] = external_imu.q2;
-    INS_quat[3] = external_imu.q3;
-    get_angle(INS_quat, &INS_angle[0], &INS_angle[1], &INS_angle[2]);
+    get_angle(INS_quat,&INS_angle[0] , &INS_angle[1] ,&INS_angle[2]);
 
-    INS_gyro[0] = external_imu.gyro.x;
-    INS_gyro[1] = external_imu.gyro.y;
-    INS_gyro[2] = external_imu.gyro.z;
     imu_done_flag = 1;
 }
 

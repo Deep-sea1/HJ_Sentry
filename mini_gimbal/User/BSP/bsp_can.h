@@ -16,6 +16,9 @@ typedef enum{
     CAN_DJI_MOTOR_0x200_ID = 0x200, //C620/C610 id=1~4 (0x201~0x204)
     CAN_DJI_MOTOR_0x1FF_ID = 0x1FF, //C620/C610 id=5~8 (0x205~0x208); GM6020 id=1~4 (0x205~0x208)
     CAN_DJI_MOTOR_0x2FF_ID = 0x2FF, //GM6020 id=5~7 (0x209~0x20B)
+    // 发电流ID
+    CAN_DJI_MOTOR_0x1FE_ID = 0x1FE,
+    CAN_DJI_MOTOR_0x2FE_ID = 0x2FE,
 }DJI_Motor_Id_e;
 
 typedef struct
