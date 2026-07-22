@@ -24,25 +24,25 @@ typedef struct {
 
 /* ============================== 枚举定义 ============================== */
 typedef enum {
-    DETECT_MINI_GIMBAL_PITCH = 0,                                   // Pitch电机
-    DETECT_MINI_GIMBAL_YAW,                                         // Yaw电机
+    DETECT_MINI_GIMBAL_PITCH = 0,                                   // 0 Pitch电机
+    DETECT_MINI_GIMBAL_YAW,                                         // 1 Yaw电机
 
-    DETECT_LAUNCHER_3508_FIRE_L,                                    // 左摩擦轮
-    DETECT_LAUNCHER_3508_FIRE_R,                                    // 右摩擦轮
-    DETECT_LAUNCHER_2006_TRIGGER,                                   // 拨盘电机
+    DETECT_LAUNCHER_3508_FIRE_L,                                    // 2 左摩擦轮
+    DETECT_LAUNCHER_3508_FIRE_R,                                    // 3 右摩擦轮
+    DETECT_LAUNCHER_2006_TRIGGER,                                   // 4 拨盘电机
 
-    DETECT_REMOTE,                                                  // 遥控器
+    DETECT_REMOTE,                                                  // 5 遥控器
 
-    DETECT_AUTO_AIM,                                                // 自瞄
-    DETECT_AUTO_CHASSIS_CTRL,                                       // 上位机底盘控制
-    DETECT_YAW_CTRL,                                                // 上位机大Yaw指令
-    DETECT_EXTERNAL_IMU,                                            // 外置IMU
+    DETECT_AUTO_AIM,                                                // 6 自瞄
+    DETECT_AUTO_CHASSIS_CTRL,                                       // 7 上位机底盘控制
+    DETECT_YAW_CTRL,                                                // 8 上位机大Yaw指令
+    DETECT_EXTERNAL_IMU,                                            // 9 外置IMU
 
-    DETECT_REFEREE,                                                 // 裁判系统
+    DETECT_REFEREE,                                                 // 10 裁判系统
 
-    DETECT_USB,                                                     // USB通讯
+    DETECT_USB,                                                     // 11 USB通讯
 
-    DETECT_DEVICE_LIST_LEN,                                         // 设备总数
+    DETECT_DEVICE_LIST_LEN,                                         // 12 设备总数
 } detect_device_e;
 
 typedef enum
