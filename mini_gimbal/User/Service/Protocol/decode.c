@@ -9,6 +9,7 @@
 #include "usart.h"
 #include "user_lib.h"
 #include <stdlib.h>
+#include <math.h>
 
 #define BOARD_CAN2_TX_PERIOD_MS 20U
 
@@ -227,8 +228,24 @@ static uint16_t decode_data_solve(uint8_t *frame)
         /* 视觉控制指令 —— 自瞄PC直连 */
         case VISION_CTRL_CMD_ID:
         {
-            memcpy(&gimbal_ctrl, frame + index, sizeof(gimbal_ctrl_info_t));
-            detect_handle(DETECT_AUTO_AIM);
+            if (decode_receive_header.data_length == GIMBAL_CTRL_BASE_DATA_LEN)
+            {
+                memcpy(&gimbal_ctrl, frame + index, GIMBAL_CTRL_BASE_DATA_LEN);
+                gimbal_ctrl.yaw_velocity = 0.0f;
+                gimbal_ctrl.yaw_acceleration = 0.0f;
+                detect_handle(DETECT_AUTO_AIM);
+            }
+            else if (decode_receive_header.data_length == GIMBAL_CTRL_MPC_DATA_LEN)
+            {
+                gimbal_ctrl_info_t new_gimbal_ctrl;
+                memcpy(&new_gimbal_ctrl, frame + index, sizeof(new_gimbal_ctrl));
+                if (isfinite(new_gimbal_ctrl.yaw_velocity) &&
+                    isfinite(new_gimbal_ctrl.yaw_acceleration))
+                {
+                    memcpy(&gimbal_ctrl, &new_gimbal_ctrl, sizeof(gimbal_ctrl));
+                    detect_handle(DETECT_AUTO_AIM);
+                }
+            }
             break;
         }
 

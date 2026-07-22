@@ -14,5 +14,6 @@ void INS_Task(void const *pvParameters)
     while (1)
     {
         ins_update();
+        osDelay(1);
     }
 }

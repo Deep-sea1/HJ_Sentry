@@ -11,6 +11,7 @@ static const detect_device_config_t detect_device_config[DETECT_DEVICE_LIST_LEN]
     [DETECT_AUTO_AIM]                = {.offline_threshold = 200, .warning_level = 1}, // 自瞄、导航
     [DETECT_AUTO_CHASSIS_CTRL]       = {.offline_threshold = 200, .warning_level = 1},
     [DETECT_YAW_CTRL]                = {.offline_threshold = 200, .warning_level = 1},
+    [DETECT_EXTERNAL_IMU]            = {.offline_threshold = 100, .warning_level = 4},
     [DETECT_REFEREE]                 = {.offline_threshold = 200, .warning_level = 2}, // 裁判系统
     [DETECT_USB]                     = {.offline_threshold = 200, .warning_level = 3}, // USB通讯
     [DETECT_MINI_GIMBAL_PITCH]       = {.offline_threshold = 200, .warning_level = 4}, // 云台电机

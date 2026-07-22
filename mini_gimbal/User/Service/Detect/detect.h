@@ -36,6 +36,7 @@ typedef enum {
     DETECT_AUTO_AIM,                                                // 自瞄
     DETECT_AUTO_CHASSIS_CTRL,                                       // 上位机底盘控制
     DETECT_YAW_CTRL,                                                // 上位机大Yaw指令
+    DETECT_EXTERNAL_IMU,                                            // 外置IMU
 
     DETECT_REFEREE,                                                 // 裁判系统
 

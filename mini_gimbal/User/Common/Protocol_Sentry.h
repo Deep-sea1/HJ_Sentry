@@ -15,6 +15,8 @@
 #define REF_HEADER_CRC_LEN                  (REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CRC16_SIZE)
 #define REF_HEADER_CRC_CMDID_LEN            (REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CRC16_SIZE + sizeof(uint16_t))
 #define REF_HEADER_CMDID_LEN                (REF_PROTOCOL_HEADER_SIZE + sizeof(uint16_t))
+#define GIMBAL_CTRL_BASE_DATA_LEN           15U
+#define GIMBAL_CTRL_MPC_DATA_LEN            23U
 
 #pragma pack(push, 1)
 
@@ -124,8 +126,16 @@ typedef struct
     int8_t fire_command;
     int8_t fire_mode;
     int8_t target_lock;
+    float yaw_velocity;      // deg/s，HJ_MPC 目标 Yaw 角速度
+    float yaw_acceleration;  // deg/s^2，HJ_MPC 目标 Yaw 角加速度
 
 }gimbal_ctrl_info_t;
+
+_Static_assert(sizeof(gimbal_ctrl_info_t) == GIMBAL_CTRL_MPC_DATA_LEN,
+               "gimbal_ctrl_info_t size must remain 23 bytes");
+
+_Static_assert(sizeof(gimbal_ctrl_info_t) - sizeof(float) * 2U == GIMBAL_CTRL_BASE_DATA_LEN,
+               "gimbal_ctrl_info_t base layout must remain 15 bytes");
 
 typedef struct
 {

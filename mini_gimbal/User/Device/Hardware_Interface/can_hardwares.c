@@ -13,6 +13,7 @@
 #include "ins.h"
 #include "mini_gimbal.h"
 #include "external_imu.h"
+#include "detect.h"
 
 /*============================ 澶栭儴鍙橀噺 ============================*/
 extern CAN_HandleTypeDef hcan1;
@@ -116,14 +117,20 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef *hcan)
         if (hcan == &hcan2)
         {
             /* 外置 IMU CAN 链路 */
-            if (can_msg.rx_header.StdId == IMU_CAN_ID)
+            if (can_msg.rx_header.IDE == CAN_ID_STD &&
+                can_msg.rx_header.RTR == CAN_RTR_DATA &&
+                (can_msg.rx_header.StdId == IMU_CAN_ID ||
+                 can_msg.rx_header.StdId == INS_Q_CAN_ID ||
+                 can_msg.rx_header.StdId == INS_GYRO_CAN_ID))
             {
-                Unpack_IMU_Data(can_msg.rx_date);
-                continue;
-            }
-            if (can_msg.rx_header.StdId == INS_Q_CAN_ID)
-            {
-                Unpack_quat_Data(can_msg.rx_date);
+                External_IMU_ReceiveCanFrame(
+                    can_msg.rx_header.StdId,
+                    can_msg.rx_date,
+                    can_msg.rx_header.DLC);
+                if (External_IMU_IsReady())
+                {
+                    detect_handle(DETECT_EXTERNAL_IMU);
+                }
                 continue;
             }
 

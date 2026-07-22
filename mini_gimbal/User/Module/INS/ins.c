@@ -80,27 +80,15 @@ fp32 INS_angle[3] = {0.0f, 0.0f, 0.0f};
 
 extern EXTERNAL_IMU External_IMU;
 
-/* IMU 主任务：完成传感器初始化、姿态解算与在线更新 */
+/* IMU 主任务：使用外置 IMU 的四元数和角速度更新姿态。 */
 void ins_init(void)
 {
-    /* mini_gimbal 姿态只使用外置 IMU；不再等待或启动板级 BMI088。 */
-    INS_angle[0] = External_IMU.yaw;
-    INS_angle[1] = External_IMU.roll;   // 云台 pitch
-    INS_angle[2] = External_IMU.pitch;  // 云台 roll
-
+    INS_angle[0] = INS_angle[1] = INS_angle[2] = 0.0f;
     INS_gyro[0] = INS_gyro[1] = INS_gyro[2] = 0.0f;
     INS_accel[0] = INS_accel[1] = INS_accel[2] = 0.0f;
     INS_mag[0] = INS_mag[1] = INS_mag[2] = 0.0f;
-
-    INS_quat[0] = External_IMU.q0;
-    INS_quat[1] = External_IMU.q1;
-    INS_quat[2] = External_IMU.q2;
-    INS_quat[3] = External_IMU.q3;
-    if (INS_quat[0] == 0.0f && INS_quat[1] == 0.0f &&
-        INS_quat[2] == 0.0f && INS_quat[3] == 0.0f)
-    {
-        INS_quat[0] = 1.0f;
-    }
+    INS_quat[0] = 1.0f;
+    INS_quat[1] = INS_quat[2] = INS_quat[3] = 0.0f;
 
     imu_start_dma_flag = 0;
     imu_done_flag = 0;
@@ -108,19 +96,24 @@ void ins_init(void)
 
 void ins_update(void)
 {
-    INS_angle[0] = External_IMU.yaw;
-    INS_angle[1] = External_IMU.roll;   // 云台 pitch
-    INS_angle[2] = External_IMU.pitch;  // 云台 roll
+    EXTERNAL_IMU external_imu;
 
-    if (External_IMU.q0 != 0.0f || External_IMU.q1 != 0.0f ||
-        External_IMU.q2 != 0.0f || External_IMU.q3 != 0.0f)
+    if (!External_IMU_GetSnapshot(&external_imu))
     {
-        INS_quat[0] = External_IMU.q0;
-        INS_quat[1] = External_IMU.q1;
-        INS_quat[2] = External_IMU.q2;
-        INS_quat[3] = External_IMU.q3;
+        INS_gyro[0] = INS_gyro[1] = INS_gyro[2] = 0.0f;
+        imu_done_flag = 0;
+        return;
     }
 
+    INS_quat[0] = external_imu.q0;
+    INS_quat[1] = external_imu.q1;
+    INS_quat[2] = external_imu.q2;
+    INS_quat[3] = external_imu.q3;
+    get_angle(INS_quat, &INS_angle[0], &INS_angle[1], &INS_angle[2]);
+
+    INS_gyro[0] = external_imu.gyro.x;
+    INS_gyro[1] = external_imu.gyro.y;
+    INS_gyro[2] = external_imu.gyro.z;
     imu_done_flag = 1;
 }
 
