@@ -106,15 +106,17 @@ typedef struct
 //给视觉上发送的数据
 typedef struct
 {
-    uint16_t id;
-    uint16_t shoot_sta;
-    fp32 pitch;
     fp32 yaw;
+    fp32 yaw_vel;
+    fp32 main_yaw;
+    fp32 pitch;
+    fp32 pitch_vel;
     fp32 roll;
     fp32 quaternion[4];
     fp32 shoot_speed;
-    fp32 main_yaw;
-    fp32 mini2main_diff;
+
+    uint16_t id;
+    uint16_t bullet_count;
 } vision_t;
 
 //机器人控制数据

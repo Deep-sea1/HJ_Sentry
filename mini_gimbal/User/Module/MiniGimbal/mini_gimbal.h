@@ -44,16 +44,16 @@
 #define MINI_GIMBAL_RC_MOVE_RATIO_YAW   0.88f
 
 /* Yaw 轴手动角度环 PID */
-#define MINI_GIMBAL_YAW_ANGLE_PID_KP    10.0f
+#define MINI_GIMBAL_YAW_ANGLE_PID_KP    7.0f
 #define MINI_GIMBAL_YAW_ANGLE_PID_KI    0.0f
 #define MINI_GIMBAL_YAW_ANGLE_PID_KD    100.0f
 #define MINI_GIMBAL_YAW_ANGLE_MAX_OUT   12000
 #define MINI_GIMBAL_YAW_ANGLE_MAX_IOUT  10.0f
 
 /* Yaw 轴手动速度环 PID */
-#define MINI_GIMBAL_YAW_SPEED_PID_KP    450.0f
+#define MINI_GIMBAL_YAW_SPEED_PID_KP    150.0f
 #define MINI_GIMBAL_YAW_SPEED_PID_KI    0.0f
-#define MINI_GIMBAL_YAW_SPEED_PID_KD    1000.0f
+#define MINI_GIMBAL_YAW_SPEED_PID_KD    400.0f
 #define MINI_GIMBAL_YAW_SPEED_MAX_OUT   11000.f
 #define MINI_GIMBAL_YAW_SPEED_MAX_IOUT  50.f
 
@@ -98,7 +98,9 @@
 #define MPC_YAW_ACC_FF_GAIN              0.0f
 #define MPC_YAW_REF_VEL_MAX              720.0f
 #define MPC_YAW_REF_ACC_MAX              7200.0f
-#define MPC_YAW_FF_CURRENT_MAX           3000.0f
+#define MPC_YAW_FF_CURRENT_MAX           20000.0f
+#define MPC_YAW_FFP                      0.0f
+#define MPC_YAW_PIDP                     1.0f
 /* ================================ 枚举定义 ================================ */
 /* 底盘工作模式 */
 typedef enum
@@ -145,11 +147,14 @@ typedef enum
 /* ================================ 结构体定义 ================================ */
 typedef struct
 {
-    fp32 vel_ref;
-    fp32 acc_ref;
+    fp32 vel_set;
+    fp32 acc_set;
     fp32 pid_current;
     fp32 ff_current;
     fp32 final_current;
+
+    fp32 ffp;  //mpc前馈参与比例
+    fp32 pidp; //pid参与比例
 } MPC_Yaw_t;
 
 /* 小云台主控制结构 */
