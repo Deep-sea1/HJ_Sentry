@@ -51,16 +51,16 @@
 #define MINI_GIMBAL_YAW_ANGLE_MAX_IOUT  10.0f
 
 /* Yaw 轴手动速度环 PID */
-#define MINI_GIMBAL_YAW_SPEED_PID_KP    150.0f
+#define MINI_GIMBAL_YAW_SPEED_PID_KP    90.0f
 #define MINI_GIMBAL_YAW_SPEED_PID_KI    0.0f
-#define MINI_GIMBAL_YAW_SPEED_PID_KD    400.0f
+#define MINI_GIMBAL_YAW_SPEED_PID_KD    300.0f
 #define MINI_GIMBAL_YAW_SPEED_MAX_OUT   11000.f
 #define MINI_GIMBAL_YAW_SPEED_MAX_IOUT  50.f
 
 /* Yaw 轴自动角度环 PID */
-#define MINI_GIMBAL_YAW_AUTO_ANGLE_PID_KP   12.0f
+#define MINI_GIMBAL_YAW_AUTO_ANGLE_PID_KP   7.0f
 #define MINI_GIMBAL_YAW_AUTO_ANGLE_PID_KI   0.01f
-#define MINI_GIMBAL_YAW_AUTO_ANGLE_PID_KD   160.0f
+#define MINI_GIMBAL_YAW_AUTO_ANGLE_PID_KD   400.0f
 #define MINI_GIMBAL_YAW_AUTO_ANGLE_MAX_OUT  12000
 #define MINI_GIMBAL_YAW_AUTO_ANGLE_MAX_IOUT 10.0f
 
@@ -151,7 +151,7 @@ typedef struct
 
     fp32 ffp;  //mpc前馈参与比例
     fp32 pidp; //pid参与比例
-} MPC_Yaw_t;
+} MPC_t;
 
 /* 小云台主控制结构 */
 typedef struct
@@ -160,8 +160,9 @@ typedef struct
     Mini_Gimbal_Mode_e last_mode;
 
     Mini_Gimbal_Motor_t yaw;
+    MPC_t yaw_mpc;
     Mini_Gimbal_Motor_t pitch;
-    MPC_Yaw_t yaw_mpc;
+    MPC_t pitch_mpc;
 
     DM_Motor_t motor_pitch;
     PID_t pitch_angle_pid;
