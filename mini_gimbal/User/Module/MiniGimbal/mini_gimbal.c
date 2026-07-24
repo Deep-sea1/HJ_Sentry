@@ -782,14 +782,8 @@ static void mini_gimbal_hj_mpc_control_loop_calculate(int mode)
             yaw_angle_set = minigimbal_filter.auto_yaw_angle_set.out;
             yaw_speed_sign = 1.0f;
             yaw_speed_max = MINI_GIMBAL_YAW_AUTO_SPEED_MAX_OUT;
-            minigimbal.yaw_mpc.vel_set = fp32_constrain(
-                gimbal_ctrl.yaw_vel,
-                -MPC_YAW_REF_VEL_MAX,
-                MPC_YAW_REF_VEL_MAX);
-            minigimbal.yaw_mpc.acc_set = fp32_constrain(
-                gimbal_ctrl.yaw_acc,
-                -MPC_YAW_REF_ACC_MAX,
-                MPC_YAW_REF_ACC_MAX);
+            minigimbal.yaw_mpc.vel_set = gimbal_ctrl.yaw_vel;
+            minigimbal.yaw_mpc.acc_set = gimbal_ctrl.yaw_acc;
             first_order_filter_cali(&minigimbal_filter.auto_pitch_angle_set, minigimbal.pitch.absolute_angle_set);
             minigimbal.pitch.target_speed = pid_calc(
                 &minigimbal.pitch.auto_angle_p,
@@ -808,17 +802,10 @@ static void mini_gimbal_hj_mpc_control_loop_calculate(int mode)
         180,
         -180);
 
-    minigimbal.yaw_mpc.vel_set = fp32_constrain(
-        gimbal_ctrl.yaw_vel,
-        -MPC_YAW_REF_VEL_MAX,
-        MPC_YAW_REF_VEL_MAX);
-    minigimbal.yaw_mpc.acc_set = fp32_constrain(
-        gimbal_ctrl.yaw_acc,
-        -MPC_YAW_REF_ACC_MAX,
-        MPC_YAW_REF_ACC_MAX);
+    minigimbal.yaw_mpc.vel_set = gimbal_ctrl.yaw_vel;
+    minigimbal.yaw_mpc.acc_set = gimbal_ctrl.yaw_acc;
 
-    minigimbal.yaw.speed_set = yaw_speed_set +
-        minigimbal.yaw_mpc.vel_set * MPC_YAW_VEL_TO_DPS_GAIN;
+    minigimbal.yaw.speed_set = yaw_speed_set + minigimbal.yaw_mpc.vel_set;
     minigimbal.yaw.speed_set = fp32_constrain(
         minigimbal.yaw.speed_set,
         -yaw_speed_max,
@@ -829,12 +816,9 @@ static void mini_gimbal_hj_mpc_control_loop_calculate(int mode)
         INS_gyro[0] * MOTOR_RAD_TO_ANGLE,
         minigimbal.yaw.speed_set);
     minigimbal.yaw_mpc.ff_current = -(
-        MPC_YAW_ACC_FF_GAIN * minigimbal.yaw_mpc.acc_set +
-        MPC_YAW_VEL_FF_GAIN * minigimbal.yaw_mpc.vel_set);
-    minigimbal.yaw_mpc.ff_current = fp32_constrain(
-        minigimbal.yaw_mpc.ff_current,
-        -MPC_YAW_FF_CURRENT_MAX,
-        MPC_YAW_FF_CURRENT_MAX);
+        MPC_YAW_JE * minigimbal.yaw_mpc.acc_set +
+        MPC_YAW_BE * minigimbal.yaw_mpc.vel_set);
+    minigimbal.yaw_mpc.ff_current = minigimbal.yaw_mpc.ff_current;
     minigimbal.yaw_mpc.final_current = minigimbal.yaw_mpc.pid_current * minigimbal.yaw_mpc.pidp
                                      + minigimbal.yaw_mpc.ff_current * minigimbal.yaw_mpc.ffp;
     minigimbal.yaw_mpc.final_current = fp32_constrain(
@@ -949,7 +933,9 @@ void mini_gimbal_info_update(void)
 
     /* 填充视觉发送数据 */
     vision_data.yaw = minigimbal.yaw.absolute_angle_get;
+    vision_data.yaw_vel = (fp32) INS_gyro[2];
     vision_data.pitch = minigimbal.pitch.absolute_angle_get;
+    vision_data.pitch_vel = (fp32) INS_gyro[0];
     vision_data.roll = (fp32)INS_angle[2] * MOTOR_RAD_TO_ANGLE;
     vision_data.main_yaw = main_yaw_data;
     for (int i = 0; i < 4; ++i)
@@ -958,8 +944,6 @@ void mini_gimbal_info_update(void)
     }
     vision_data.id = Referee.GameRobotStat.robot_id;
     vision_data.shoot_speed = Referee.ShootData.initial_speed;
-    vision_data.shoot_sta = (competition.enemy_outpost_hp <= 0) ? 1 : 0;
-    vision_data.mini2main_diff = minigimbal.yaw.relative_angle_get;
 
     /* 上报视觉与比赛信息 */
     rm_queue_data(VISION_ID, &vision_data, sizeof(vision_t));

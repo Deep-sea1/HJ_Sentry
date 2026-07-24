@@ -93,12 +93,8 @@
 #define PITCH_GRAVITY_RATIO                 0.8f
 
 /* MPC Yaw 前馈参数：初始为零，板测后再逐步标定 */
-#define MPC_YAW_VEL_TO_DPS_GAIN          1.0f
-#define MPC_YAW_VEL_FF_GAIN              0.0f
-#define MPC_YAW_ACC_FF_GAIN              0.0f
-#define MPC_YAW_REF_VEL_MAX              720.0f
-#define MPC_YAW_REF_ACC_MAX              7200.0f
-#define MPC_YAW_FF_CURRENT_MAX           20000.0f
+#define MPC_YAW_BE                       145.4713f
+#define MPC_YAW_JE                       79.8136f
 #define MPC_YAW_FFP                      0.0f
 #define MPC_YAW_PIDP                     1.0f
 /* ================================ 枚举定义 ================================ */
