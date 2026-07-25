@@ -47,28 +47,28 @@
 #define MINI_GIMBAL_YAW_ANGLE_PID_KP    6.0f
 #define MINI_GIMBAL_YAW_ANGLE_PID_KI    0.0f
 #define MINI_GIMBAL_YAW_ANGLE_PID_KD    250.0f
-#define MINI_GIMBAL_YAW_ANGLE_MAX_OUT   12000
+#define MINI_GIMBAL_YAW_ANGLE_MAX_OUT   20000.f
 #define MINI_GIMBAL_YAW_ANGLE_MAX_IOUT  10.0f
 
 /* Yaw 轴手动速度环 PID */
 #define MINI_GIMBAL_YAW_SPEED_PID_KP    60.0f
 #define MINI_GIMBAL_YAW_SPEED_PID_KI    0.0f
 #define MINI_GIMBAL_YAW_SPEED_PID_KD    500.0f
-#define MINI_GIMBAL_YAW_SPEED_MAX_OUT   11000.f
+#define MINI_GIMBAL_YAW_SPEED_MAX_OUT   20000.f
 #define MINI_GIMBAL_YAW_SPEED_MAX_IOUT  50.f
 
 /* Yaw 轴自动角度环 PID */
 #define MINI_GIMBAL_YAW_AUTO_ANGLE_PID_KP   8.0f
 #define MINI_GIMBAL_YAW_AUTO_ANGLE_PID_KI   0.01f
 #define MINI_GIMBAL_YAW_AUTO_ANGLE_PID_KD   100.0f
-#define MINI_GIMBAL_YAW_AUTO_ANGLE_MAX_OUT  12000
+#define MINI_GIMBAL_YAW_AUTO_ANGLE_MAX_OUT  20000.f
 #define MINI_GIMBAL_YAW_AUTO_ANGLE_MAX_IOUT 10.0f
 
 /* Yaw 轴自动速度环 PID */
 #define MINI_GIMBAL_YAW_AUTO_SPEED_PID_KP   120.0f
 #define MINI_GIMBAL_YAW_AUTO_SPEED_PID_KI   0.0f
 #define MINI_GIMBAL_YAW_AUTO_SPEED_PID_KD   100.0f
-#define MINI_GIMBAL_YAW_AUTO_SPEED_MAX_OUT  11000.f
+#define MINI_GIMBAL_YAW_AUTO_SPEED_MAX_OUT  20000.f
 #define MINI_GIMBAL_YAW_AUTO_SPEED_MAX_IOUT 50.f
 
 /* Pitch 轴手动角度环 PID */
@@ -93,8 +93,8 @@
 #define PITCH_GRAVITY_RATIO                 0.8f
 
 /* MPC Yaw 前馈参数：初始为零，板测后再逐步标定 */
-#define MPC_YAW_BE                       145.4713f
-#define MPC_YAW_JE                       79.8136f
+#define MPC_YAW_BE                       220.1133f
+#define MPC_YAW_JE                       81.7149f
 #define MPC_YAW_FFP                      0.0f
 #define MPC_YAW_PIDP                     1.0f
 /* ================================ 枚举定义 ================================ */
