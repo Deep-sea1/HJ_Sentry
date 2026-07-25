@@ -161,16 +161,16 @@ typedef struct
 
     Mini_Gimbal_Motor_t yaw;
     MPC_t yaw_mpc;
+    fp32 raw_yaw_vel;
     Mini_Gimbal_Motor_t pitch;
     MPC_t pitch_mpc;
+    fp32 raw_pitch_vel;
 
     DM_Motor_t motor_pitch;
     PID_t pitch_angle_pid;
     PID_t pitch_speed_pid;
     fp32 pitch_torque;
 
-    fp32 absolute_ecd_yaw;
-    fp32 absolute_ecd_pitch;
     fp32 absolute_yaw_set;
     bool_t mini_yaw_is_back;
     bool_t mini_pitch_is_back;

@@ -928,14 +928,14 @@ void mini_gimbal_info_update(void)
         minigimbal.yaw.motor_info.offset_ecd);
 
     /* 更新绝对角速度 */
-    minigimbal.absolute_ecd_yaw = (fp32)INS_gyro[0];
-    minigimbal.absolute_ecd_pitch = (fp32)INS_gyro[1];
+    minigimbal.raw_yaw_vel = (fp32)INS_gyro[2];
+    minigimbal.raw_pitch_vel = (fp32)INS_gyro[0];
 
     /* 填充视觉发送数据 */
     vision_data.yaw = minigimbal.yaw.absolute_angle_get;
-    vision_data.yaw_vel = (fp32) INS_gyro[2];
+    vision_data.yaw_vel = minigimbal.raw_yaw_vel;
     vision_data.pitch = minigimbal.pitch.absolute_angle_get;
-    vision_data.pitch_vel = (fp32) INS_gyro[0];
+    vision_data.pitch_vel = minigimbal.raw_pitch_vel;
     vision_data.roll = (fp32)INS_angle[2] * MOTOR_RAD_TO_ANGLE;
     vision_data.main_yaw = main_yaw_data;
     for (int i = 0; i < 4; ++i)
