@@ -31,9 +31,18 @@
 #define MINI_YAW_MAX_ANGLE              (65)
 #define MINI_YAW_MIN_ANGLE              (-65)
 
-/* 大 Yaw 到位判断死区 */
-#define MAIN_YAW_ARRIVE_DEADBAND        (1.0f)
-#define MAIN_YAW_TARGET_TIMEOUT_MS      (2500U)
+/* 大Yaw统一目标生成参数 */
+#define MAIN_YAW_ARRIVE_DEADBAND         (1.0f)
+#define MAIN_YAW_TARGET_TIMEOUT_MS       (2500U)
+#define MAIN_YAW_FAST_CTRL_HOLD_MS       (250U)
+#define MAIN_YAW_FAST_JUMP_ANGLE         (30.0f)
+#define MAIN_YAW_FAST_FINISH_ANGLE       (3.0f)
+#define MAIN_YAW_FAST_STEP_PER_LOOP      (0.08f)
+#define MAIN_YAW_SLOW_STEP_PER_LOOP      (0.03f)
+#define MAIN_YAW_RC_STEP_PER_CHANNEL     (-0.00033f)
+#define MAIN_YAW_CENTER_ANGLE            (0.0f)
+#define MAIN_YAW_CENTER_DEADBAND         (20.0f)
+#define MAIN_YAW_CENTER_SIGN             (1.0f)
 
 /* Pitch 轴角度范围与回中步长（-30~44度） */
 #define MINI_PITCH_MAX_ANGLE            (35)

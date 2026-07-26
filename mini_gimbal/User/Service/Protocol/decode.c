@@ -252,10 +252,14 @@ static uint16_t decode_data_solve(uint8_t *frame)
         /* 大 Yaw 定点控制指令 —— 直接写入 main_yaw_ctrl 并置 pending */
         case MAIN_YAW_CTRL_CMD_ID:
         {
-            memcpy(&new_val, frame + index, sizeof(main_yaw_ctrl_t));
-            main_yaw_ctrl.main_yaw = theta_format(new_val.main_yaw);
-            main_yaw_ctrl_pending = 1;
-            detect_handle(DETECT_YAW_CTRL);
+            if (decode_receive_header.data_length == sizeof(main_yaw_ctrl_t))
+            {
+                memcpy(&new_val, frame + index, sizeof(new_val));
+                main_yaw_ctrl.main_yaw = theta_format(new_val.main_yaw);
+                main_yaw_ctrl_pending = 1;
+                main_yaw_ctrl_last_rx_tick = HAL_GetTick();
+                detect_handle(DETECT_YAW_CTRL);
+            }
             break;
         }
 

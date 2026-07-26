@@ -18,6 +18,7 @@
 static void mini_gimbal_chassis_mode_set(void);
 static void mini_gimbal_chassis_handle(void);
 static void mini_gimbal_main_yaw_auto_ctrl(void);
+static void mini_gimbal_main_yaw_manual_center_ctrl(void);
 static void mini_gimbal_state_init(void);
 static void mini_gimbal_mode_set(void);
 static void mini_gimbal_can_send(void);
@@ -87,6 +88,7 @@ extern Referee_info_t Referee;
 extern receive_competition_info competition;
 main_yaw_ctrl_t main_yaw_ctrl;
 volatile uint8_t main_yaw_ctrl_pending = 0;
+volatile uint32_t main_yaw_ctrl_last_rx_tick = 0;
 auto_chassis_ctrl_t auto_chassis_ctrl;
 sentry_posture_cmd_t sentry_posture_cmd;
 
@@ -119,8 +121,12 @@ static fp32 main_yaw_target_angle = 0.0f;
 static uint8_t main_yaw_target_active = 0;
 static uint8_t main_yaw_lock_last = 0;
 static uint32_t main_yaw_target_start_tick = 0;
-static uint32_t last_competition_info_tx_tick = 0;
+static fp32 main_yaw_request = 0;
+static uint8_t main_yaw_manual_active = 0;
+static uint8_t main_yaw_fast_mode = 0;
+static Chassis_Mode_e main_yaw_manual_mode = CHASSIS_RELAX;
 uint8_t auto_main_yaw_locked = 0;
+static uint32_t last_competition_info_tx_tick = 0;
 
 /* ================================ CAN 实例 ================================ */
 CANCommInstance *shoot_data_send;
@@ -162,12 +168,11 @@ static void mini_gimbal_chassis_mode_set(void)
 /* 底盘控制量更新：按当前模式计算平移、旋转和陀螺补偿 */
 static void mini_gimbal_chassis_handle(void)
 {
-    /* 离开自动模式时清除大 Yaw 锁定标志 */
+    /* 离开自动模式时清除自动巡逻和全向感知定点状态。 */
     if (chassis_ctrl.mode != CHASSIS_AUTO)
     {
         auto_main_yaw_locked = 0;
         main_yaw_target_active = 0;
-        main_yaw_ctrl_pending = 0;
         main_yaw_lock_last = 0;
         main_yaw_target_start_tick = 0;
     }
@@ -254,6 +259,10 @@ static void mini_gimbal_chassis_handle(void)
 }
 
 /* 大 Yaw 自动控制：在自动巡逻时本地生成大 Yaw 目标 */
+/**
+ * @brief  自动模式大Yaw巡逻控制
+ * @note   全向感知定点、自瞄锁定和巡逻均只在 `CHASSIS_AUTO` 中仲裁。
+ */
 static void mini_gimbal_main_yaw_auto_ctrl(void)
 {
     fp32 main_yaw_patrol_speed = PATROL_MAIN_YAW_SPEED_NORMAL;
@@ -333,6 +342,85 @@ static void mini_gimbal_main_yaw_auto_ctrl(void)
 
     /* 按设定速度累加巡逻目标角度 */
     main_yaw_dir = theta_format(main_yaw_dir - main_yaw_patrol_speed);
+}
+
+/**
+ * @brief  非自动模式大Yaw遥控与线束归中
+ * @note   进入手动/联动模式时先锁定实际角度，防止继承自动巡逻的旧目标。
+ */
+static void mini_gimbal_main_yaw_manual_center_ctrl(void)
+{
+    fp32 request_delta;
+    fp32 center_error;
+    fp32 step_limit;
+    uint32_t now = HAL_GetTick();
+
+    if (minigimbal.mode == MINI_GIMBAL_RELAX ||
+        minigimbal.mode == MINI_GIMBAL_INIT ||
+        chassis_ctrl.mode == CHASSIS_RELAX ||
+        chassis_ctrl.chassis_online == 0 ||
+        chassis_ctrl.mode == CHASSIS_AUTO)
+    {
+        main_yaw_manual_active = 0;
+        main_yaw_fast_mode = 0;
+        return;
+    }
+
+    if (main_yaw_manual_active == 0 || main_yaw_manual_mode != chassis_ctrl.mode)
+    {
+        main_yaw_dir = main_yaw_data;
+        main_yaw_request = main_yaw_data;
+        main_yaw_manual_mode = chassis_ctrl.mode;
+        main_yaw_manual_active = 1;
+        main_yaw_fast_mode = 0;
+    }
+
+    if (main_yaw_ctrl_pending != 0)
+    {
+        main_yaw_request = theta_format(main_yaw_ctrl.main_yaw);
+        main_yaw_dir = main_yaw_request;
+        main_yaw_ctrl_pending = 0;
+        main_yaw_fast_mode = 0;
+        return;
+    }
+
+    if ((now - main_yaw_ctrl_last_rx_tick) <= MAIN_YAW_FAST_CTRL_HOLD_MS)
+    {
+        return;
+    }
+
+    if (chassis_ctrl.mode == CHASSIS_RC_MOVE ||
+        chassis_ctrl.mode == CHASSIS_RC_SPIN ||
+        chassis_ctrl.mode == CHASSIS_GIMBAL_LINK)
+    {
+        main_yaw_request = theta_format(
+            main_yaw_request +
+            (fp32)rc_ctrl.rc.ch[CHASSIS_VW_CHANNEL] * MAIN_YAW_RC_STEP_PER_CHANNEL);
+    }
+
+    center_error = minigimbal.yaw.relative_angle_get - MAIN_YAW_CENTER_ANGLE;
+    if (isfinite(center_error) && fabsf(center_error) > MAIN_YAW_CENTER_DEADBAND)
+    {
+        main_yaw_request = theta_format(
+            main_yaw_request +
+            ((center_error > 0.0f) ? -MAIN_YAW_CENTER_SIGN : MAIN_YAW_CENTER_SIGN) *
+            MAIN_YAW_SLOW_STEP_PER_LOOP);
+    }
+
+    request_delta = theta_format(main_yaw_request - main_yaw_dir);
+    if (main_yaw_fast_mode == 0 && fabsf(request_delta) > MAIN_YAW_FAST_JUMP_ANGLE)
+    {
+        main_yaw_fast_mode = 1;
+    }
+    else if (main_yaw_fast_mode != 0 && fabsf(request_delta) <= MAIN_YAW_FAST_FINISH_ANGLE)
+    {
+        main_yaw_fast_mode = 0;
+    }
+
+    step_limit = (main_yaw_fast_mode != 0) ?
+        MAIN_YAW_FAST_STEP_PER_LOOP : MAIN_YAW_SLOW_STEP_PER_LOOP;
+    main_yaw_dir = theta_format(
+        main_yaw_dir + fp32_constrain(request_delta, -step_limit, step_limit));
 }
 
 /* 小云台初始化：完成 PID、滤波器和回中状态配置 */
@@ -723,6 +811,8 @@ static void mini_gimbal_relax_handle(void)
     main_yaw_ctrl_pending = 0;
     main_yaw_lock_last = 0;
     main_yaw_target_start_tick = 0;
+    main_yaw_manual_active = 0;
+    main_yaw_fast_mode = 0;
 
     /* 发射机构同步失能 */
     Launcher_Relax_Handle();
@@ -1171,8 +1261,11 @@ void mini_gimbal_control_update(void)
         }
     }
 
+    mini_gimbal_main_yaw_manual_center_ctrl();
+
     Launcher_Control();
     mini_gimbal_can_send();
+    chassis_ctrl.vw = 0;
     chassis_ctrl.yaw_angle = main_yaw_dir;
     chassis_ctrl.yaw_ref = main_yaw_data;
     chassis_ctrl.chassis_remain_energy = Referee.Buff.remaining_energy;

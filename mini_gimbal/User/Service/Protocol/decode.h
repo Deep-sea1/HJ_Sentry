@@ -23,5 +23,6 @@ extern void uart_send_data(uint8_t *buf, uint16_t len, uint8_t id);
 #include "protocol_sentry.h"
 extern main_yaw_ctrl_t main_yaw_ctrl;
 extern volatile uint8_t main_yaw_ctrl_pending;
+extern volatile uint32_t main_yaw_ctrl_last_rx_tick;
 
 #endif
