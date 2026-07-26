@@ -70,7 +70,7 @@
 #define MINI_GIMBAL_YAW_SPEED_MAX_IOUT  50.f
 
 /* Pitch 轴角度环 PID */
-#define MINI_GIMBAL_PITCH_ANGLE_PID_KP      0.3f
+#define MINI_GIMBAL_PITCH_ANGLE_PID_KP      0.7f
 #define MINI_GIMBAL_PITCH_ANGLE_PID_KI      0.0005f
 #define MINI_GIMBAL_PITCH_ANGLE_PID_KD      0.1f
 #define MINI_GIMBAL_PITCH_ANGLE_MAX_OUT     5.0f
@@ -81,7 +81,7 @@
 #define DM_KD_AUTO                          0.1f
 
 /* Pitch 轴重力补偿系数 */
-#define PITCH_GRAVITY_RATIO                 0.8f
+#define PITCH_GRAVITY_RATIO                 0.0f
 
 /* MPC Yaw 前馈参数：初始为零，板测后再逐步标定 */
 #define MPC_YAW_BE                       220.1133f
@@ -207,6 +207,7 @@ typedef struct
 typedef struct
 {
     first_order_filter_type_t yaw_speed_set;
+    first_order_filter_type_t auto_yaw_speed_set;
     first_order_filter_type_t auto_yaw_angle_set;
     first_order_filter_type_t auto_pitch_angle_set;
 } Mini_Gimbal_Filters_t;

@@ -448,7 +448,8 @@ static void mini_gimbal_state_init(void)
         MINI_GIMBAL_PITCH_ANGLE_PID_KD);
 
     /* 初始化一阶滤波器 */
-    first_order_filter_init(&minigimbal_filter.yaw_speed_set, 0.01f, 0.8f);
+    first_order_filter_init(&minigimbal_filter.yaw_speed_set, 0.01f, 1.0f);
+    first_order_filter_init(&minigimbal_filter.auto_yaw_speed_set, 0.01f, 0.8f);
     first_order_filter_init(&minigimbal_filter.auto_yaw_angle_set, 0.01f, 0.08f);
     first_order_filter_init(&minigimbal_filter.auto_pitch_angle_set, 0.01f, 0.12f);
 
@@ -816,16 +817,17 @@ static void mini_gimbal_control_loop_calculate(int mode)
             minigimbal.raw_yaw_vel * MOTOR_RAD_TO_ANGLE,
             minigimbal_filter.yaw_speed_set.out);
         /* Pitch 角度环 */
-        minigimbal.pitch.target_speed = pid_calc(
+        minigimbal.pitch.target_speed = pid_calc_balance(
             &minigimbal.pitch.angle_p,
             minigimbal.pitch.relative_angle_get,
-            minigimbal.pitch.relative_angle_set);
+            minigimbal.pitch.relative_angle_set,
+            minigimbal.raw_pitch_vel);
     }
     /* 仅 Yaw 回中模式 */
     else if (mode == MINI_ONLY_YAW)
     {
         /* Yaw 角度环与速度环 */
-        minigimbal.yaw.speed_set = -0.5*pid_loop_calc_balance(
+        minigimbal.yaw.speed_set = -0.5 * pid_loop_calc_balance(
             &minigimbal.yaw.angle_p,
             minigimbal.yaw.relative_angle_get,
             0,
@@ -842,6 +844,7 @@ static void mini_gimbal_control_loop_calculate(int mode)
     else if (mode == MINI_AUTO_CTRL)
     {
         /* 自动模式下的 Yaw 双环控制与电流前馈 */
+        // 角度环
         first_order_filter_cali(&minigimbal_filter.auto_yaw_angle_set, minigimbal.yaw.absolute_angle_set);
         minigimbal.yaw.speed_set = pid_loop_calc_balance(
             &minigimbal.yaw.angle_p,
@@ -853,15 +856,19 @@ static void mini_gimbal_control_loop_calculate(int mode)
 
         minigimbal.yaw_mpc.vel_set = gimbal_ctrl.yaw_vel;
         minigimbal.yaw_mpc.acc_set = gimbal_ctrl.yaw_acc;
-        minigimbal.yaw.speed_set += minigimbal.yaw_mpc.vel_set;
+        first_order_filter_cali(&minigimbal_filter.auto_yaw_speed_set, minigimbal.yaw.speed_set);
+        minigimbal.yaw.speed_set = minigimbal_filter.auto_yaw_speed_set.out + minigimbal.yaw_mpc.vel_set;
         minigimbal.yaw.speed_set = fp32_constrain(
             minigimbal.yaw.speed_set,
             -MINI_GIMBAL_YAW_SPEED_MAX_OUT,
             MINI_GIMBAL_YAW_SPEED_MAX_OUT);
+
+        // 速度环
         minigimbal.yaw_mpc.pid_current = pid_calc(
             &minigimbal.yaw.speed_p,
             minigimbal.raw_yaw_vel * MOTOR_RAD_TO_ANGLE,
             minigimbal.yaw.speed_set);
+
         minigimbal.yaw_mpc.ff_current = -(
             MPC_YAW_JE * minigimbal.yaw_mpc.acc_set +
             MPC_YAW_BE * minigimbal.yaw_mpc.vel_set);
@@ -876,10 +883,11 @@ static void mini_gimbal_control_loop_calculate(int mode)
 
         /* 自动模式下的 Pitch 角度环 */
         first_order_filter_cali(&minigimbal_filter.auto_pitch_angle_set, minigimbal.pitch.absolute_angle_set);
-        minigimbal.pitch.target_speed = pid_calc(
+        minigimbal.pitch.target_speed = pid_calc_balance(
             &minigimbal.pitch.angle_p,
             minigimbal.pitch.absolute_angle_get,
-            minigimbal_filter.auto_pitch_angle_set.out);
+            minigimbal_filter.auto_pitch_angle_set.out,
+            minigimbal.raw_pitch_vel * MOTOR_RAD_TO_ANGLE);
     }
 }
 
