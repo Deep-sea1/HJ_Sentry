@@ -56,5 +56,8 @@ void Unpack_quat_Data(const uint8_t *imu_data);
 void Unpack_GYRO_Data(const uint8_t *imu_data);
 uint8_t IMU_UART_ParseData(uint8_t *buffer, uint16_t len);
 uint8_t IMU_UART_GetData(void);
+uint32_t External_IMU_GetGyroUpdateSequence(void);
+void External_IMU_CalculateAngularAccel(const float gyro[3], float previous_gyro[3],
+                                        float delta_time, float angular_accel[3]);
 
 #endif //EXTERNAL_IMU_H

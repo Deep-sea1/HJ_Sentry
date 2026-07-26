@@ -66,6 +66,9 @@ static const fp32 imu_temp_PID[3] = {TEMPERATURE_PID_KP, TEMPERATURE_PID_KI, TEM
 static PID_t imu_temp_pid;
 
 static const float timing_time = 0.001f;
+static fp32 external_imu_previous_gyro[3] = {0.0f, 0.0f, 0.0f};
+static uint8_t external_imu_gyro_ready = 0;
+static uint32_t external_imu_gyro_sequence = 0;
 
 static fp32 accel_fliter_1[3] = {0.0f, 0.0f, 0.0f};
 static fp32 accel_fliter_2[3] = {0.0f, 0.0f, 0.0f};
@@ -90,6 +93,12 @@ void ins_init(void)
     INS_quat[0] = 1.0f;
     INS_quat[1] = INS_quat[2] = INS_quat[3] = 0.0f;
 
+    external_imu_previous_gyro[0] = 0.0f;
+    external_imu_previous_gyro[1] = 0.0f;
+    external_imu_previous_gyro[2] = 0.0f;
+    external_imu_gyro_ready = 0;
+    external_imu_gyro_sequence = External_IMU_GetGyroUpdateSequence();
+
     imu_start_dma_flag = 0;
     imu_done_flag = 0;
 }
@@ -99,6 +108,26 @@ void ins_update(void)
     INS_gyro[0] = External_IMU.gyro.x;
     INS_gyro[1] = External_IMU.gyro.y;
     INS_gyro[2] = External_IMU.gyro.z;
+
+    uint32_t gyro_sequence = External_IMU_GetGyroUpdateSequence();
+    if (gyro_sequence != external_imu_gyro_sequence)
+    {
+        if (external_imu_gyro_ready == 0)
+        {
+            external_imu_previous_gyro[0] = INS_gyro[0];
+            external_imu_previous_gyro[1] = INS_gyro[1];
+            external_imu_previous_gyro[2] = INS_gyro[2];
+            INS_accel[0] = INS_accel[1] = INS_accel[2] = 0.0f;
+            external_imu_gyro_ready = 1;
+        }
+        else
+        {
+            External_IMU_CalculateAngularAccel(INS_gyro, external_imu_previous_gyro,
+                                                timing_time, INS_accel);
+        }
+
+        external_imu_gyro_sequence = gyro_sequence;
+    }
 
     INS_quat[0] = External_IMU.q0;
     INS_quat[1] = External_IMU.q1;

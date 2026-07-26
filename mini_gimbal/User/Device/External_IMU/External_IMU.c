@@ -12,6 +12,7 @@ EXTERNAL_IMU External_IMU;
 static IMU_UART_PACK rx_imu_pack;
 static EXTERNAL_IMU imu_data_cache;
 static uint8_t imu_data_valid = false;
+static volatile uint32_t gyro_update_sequence = 0;
 
 
 void Unpack_IMU_Data(const uint8_t *imu_data)
@@ -57,6 +58,30 @@ void Unpack_GYRO_Data(const uint8_t *imu_data)
     External_IMU.gyro.x = (float)gyrox_raw / 100.0f;
     External_IMU.gyro.y = (float)gyroy_raw / 100.0f;
     External_IMU.gyro.z = (float)gyroz_raw / 100.0f;
+    gyro_update_sequence++;
+}
+
+uint32_t External_IMU_GetGyroUpdateSequence(void)
+{
+    return gyro_update_sequence;
+}
+
+void External_IMU_CalculateAngularAccel(const float gyro[3], float previous_gyro[3],
+                                        float delta_time, float angular_accel[3])
+{
+    for (uint8_t i = 0; i < 3; i++)
+    {
+        if (delta_time > 0.0f)
+        {
+            angular_accel[i] = (gyro[i] - previous_gyro[i]) / delta_time;
+        }
+        else
+        {
+            angular_accel[i] = 0.0f;
+        }
+
+        previous_gyro[i] = gyro[i];
+    }
 }
 
 uint8_t IMU_UART_ParseData(uint8_t *buffer, uint16_t len)
