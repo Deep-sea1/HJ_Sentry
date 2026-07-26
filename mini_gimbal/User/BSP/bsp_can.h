@@ -56,8 +56,6 @@ typedef struct
     Motor_Measure_t  motor_info;    // 电机信息
     PID_t angle_p;                  // 角度环PID
     PID_t speed_p;                  // 速度环PID
-    PID_t auto_angle_p;
-    PID_t auto_speed_p;
 
     fp32 relative_angle_get;        // 相对角度获取值
     fp32 relative_angle_set;        // 相对角度设定值
