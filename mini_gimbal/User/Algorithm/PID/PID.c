@@ -129,7 +129,6 @@ float pid_loop_calc(PID_t *pid,float get,float set,float max_value,float min_val
     else{
         return pid_calc(pid,get,set);
     }
-
 }
 
 /**
@@ -202,6 +201,23 @@ float pid_calc_balance(PID_t *pid, float get, float set,float gyro_y)
     pid->err[LAST]  = pid->err[NOW];
 
     return pid->out;
+}
+
+float pid_loop_calc_balance(PID_t *pid,float get,float set,float gyro_y,float max_value,float min_value){
+    float gap,mid;
+    mid=(max_value-min_value)/2;
+    gap=set-get;
+    if(gap>mid){
+        gap-=max_value-min_value;
+        return pid_calc_balance(pid,-gap,0,gyro_y);
+    }
+    else if(gap<-mid){
+        gap+=max_value-min_value;
+        return pid_calc_balance(pid,-gap,0,gyro_y);
+    }
+    else{
+        return pid_calc_balance(pid,get,set,gyro_y);
+    }
 }
 
 void PID_Clear(PID_t *pid)

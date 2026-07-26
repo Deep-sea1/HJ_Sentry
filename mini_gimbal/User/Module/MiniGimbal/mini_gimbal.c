@@ -17,6 +17,7 @@
 /* ================================ 函数声明 ================================ */
 static void mini_gimbal_chassis_mode_set(void);
 static void mini_gimbal_chassis_handle(void);
+static void mini_gimbal_main_yaw_center_handle(uint32_t dt_ms);
 static void mini_gimbal_main_yaw_auto_ctrl(void);
 static void mini_gimbal_main_yaw_manual_center_ctrl(void);
 static void mini_gimbal_state_init(void);
@@ -257,6 +258,20 @@ static void mini_gimbal_chassis_handle(void)
     }
 }
 
+/** @brief 按已标定速度推进大Yaw归中目标 */
+static void mini_gimbal_main_yaw_center_handle(uint32_t dt_ms)
+{
+    fp32 center_error = minigimbal.yaw.relative_angle_get - MAIN_YAW_CENTER_ANGLE;
+
+    if (isfinite(center_error) && fabsf(center_error) > MAIN_YAW_CENTER_DEADBAND)
+    {
+        main_yaw_dir = theta_format(
+            main_yaw_dir +
+            ((center_error > 0.0f) ? -MAIN_YAW_CENTER_SIGN : MAIN_YAW_CENTER_SIGN) *
+            MAIN_YAW_SLOW_STEP_PER_LOOP * (fp32)dt_ms);
+    }
+}
+
 /* 大 Yaw 自动控制：在自动巡逻时本地生成大 Yaw 目标 */
 /**
  * @brief  自动模式大Yaw巡逻控制
@@ -274,18 +289,7 @@ static void mini_gimbal_main_yaw_auto_ctrl(void)
         return;
     }
 
-    /* 停止巡逻时直接锁定在当前实际角度 */
-    if (modecontrol.patrol_Mode == PATROL_RELAX)
-    {
-        main_yaw_dir = main_yaw_data;
-        main_yaw_target_active = 0;
-        main_yaw_ctrl_pending = 0;
-        main_yaw_lock_last = 0;
-        main_yaw_target_start_tick = 0;
-        return;
-    }
-
-    /* 自瞄锁定时立即冻结大 Yaw 目标
+    /* 自瞄锁定时停止巡逻，并慢速归中大、小Yaw相对角
        只在锁定瞬间丢弃锁定前的旧定点，不吞掉锁定期间新收到的pending命令 */
     if (gimbal_ctrl.target_lock == 0x31)
     {
@@ -293,12 +297,23 @@ static void mini_gimbal_main_yaw_auto_ctrl(void)
         {
             main_yaw_target_active = 0;
             main_yaw_target_start_tick = 0;
+            main_yaw_dir = main_yaw_data;
         }
         main_yaw_lock_last = 1;
-        main_yaw_dir = main_yaw_data;
+        mini_gimbal_main_yaw_center_handle(1U);
         return;
     }
     main_yaw_lock_last = 0;
+
+    /* 停止巡逻时直接锁定在当前实际角度 */
+    if (modecontrol.patrol_Mode == PATROL_RELAX)
+    {
+        main_yaw_dir = main_yaw_data;
+        main_yaw_target_active = 0;
+        main_yaw_ctrl_pending = 0;
+        main_yaw_target_start_tick = 0;
+        return;
+    }
 
     if (main_yaw_ctrl_pending != 0)
     {
@@ -328,17 +343,6 @@ static void mini_gimbal_main_yaw_auto_ctrl(void)
             return;
         }
     }
-
-    /* 底盘平移时适当降低大 Yaw 巡逻速度 */
-    // if (fabsf(auto_chassis_ctrl.vx) > 0.001f || fabsf(auto_chassis_ctrl.vy) > 0.001f)
-    // {
-    //     main_yaw_patrol_speed *= PATROL_MAIN_YAW_MOVE_RATIO;
-    // }
-    // if (fabsf(rc_ctrl.rc.ch[CHASSIS_VX_CHANNEL] * 0.3f) > 0.001f || fabsf(rc_ctrl.rc.ch[CHASSIS_VY_CHANNEL] * 0.3f) > 0.001f)
-    // {
-    //     main_yaw_patrol_speed *= PATROL_MAIN_YAW_MOVE_RATIO;
-    // }
-
     /* 按设定速度累加巡逻目标角度 */
     main_yaw_dir = theta_format(main_yaw_dir - main_yaw_patrol_speed);
 }
@@ -349,7 +353,6 @@ static void mini_gimbal_main_yaw_auto_ctrl(void)
  */
 static void mini_gimbal_main_yaw_manual_center_ctrl(void)
 {
-    fp32 center_error;
     uint32_t now = HAL_GetTick();
     uint32_t dt_ms;
     int16_t yaw_rc;
@@ -405,14 +408,14 @@ static void mini_gimbal_main_yaw_manual_center_ctrl(void)
         return;
     }
 
-    center_error = minigimbal.yaw.relative_angle_get - MAIN_YAW_CENTER_ANGLE;
-    if (isfinite(center_error) && fabsf(center_error) > MAIN_YAW_CENTER_DEADBAND)
+#if MAIN_YAW_CENTER_DEBUG_ALWAYS_ENABLE
+    mini_gimbal_main_yaw_center_handle(dt_ms);
+#else
+    if (gimbal_ctrl.target_lock == 0x31)
     {
-        main_yaw_dir = theta_format(
-            main_yaw_dir +
-            ((center_error > 0.0f) ? -MAIN_YAW_CENTER_SIGN : MAIN_YAW_CENTER_SIGN) *
-            MAIN_YAW_SLOW_STEP_PER_LOOP * (fp32)dt_ms);
+        mini_gimbal_main_yaw_center_handle(dt_ms);
     }
+#endif
 }
 
 /* 小云台初始化：完成 PID、滤波器和回中状态配置 */
@@ -877,10 +880,11 @@ static void mini_gimbal_hj_mpc_control_loop_calculate(int mode)
             return;
     }
 
-    yaw_speed_set = yaw_speed_sign * pid_loop_calc(
+    yaw_speed_set = yaw_speed_sign * pid_loop_calc_balance(
         yaw_angle_pid,
         yaw_angle_get,
         yaw_angle_set,
+        minigimbal.raw_yaw_vel,
         180,
         -180);
 
@@ -895,7 +899,7 @@ static void mini_gimbal_hj_mpc_control_loop_calculate(int mode)
 
     minigimbal.yaw_mpc.pid_current = -pid_calc(
         yaw_speed_pid,
-        INS_gyro[0] * MOTOR_RAD_TO_ANGLE,
+        minigimbal.raw_yaw_vel * MOTOR_RAD_TO_ANGLE,
         minigimbal.yaw.speed_set);
     minigimbal.yaw_mpc.ff_current = -(
         MPC_YAW_JE * minigimbal.yaw_mpc.acc_set +
@@ -932,17 +936,18 @@ static void mini_gimbal_control_loop_calculate(int mode)
         if (minigimbal.mode == MINI_GIMBAL_RC) Launcher_Relax_Handle();
 
         /* Yaw 角度环与速度环 */
-        minigimbal.yaw.speed_set = -pid_loop_calc(
+        minigimbal.yaw.speed_set = -pid_loop_calc_balance(
             &minigimbal.yaw.angle_p,
             minigimbal.yaw.relative_angle_get,
             minigimbal.yaw.relative_angle_set,
+            minigimbal.raw_yaw_vel,
             180,
             -180);
         first_order_filter_cali(&minigimbal_filter.yaw_speed_get, minigimbal.yaw.motor_info.speed_rpm);
         first_order_filter_cali(&minigimbal_filter.yaw_speed_set, minigimbal.yaw.speed_set);
         minigimbal.yaw.give_current = (int16_t)pid_calc(
             &minigimbal.yaw.speed_p,
-            minigimbal_filter.yaw_speed_get.out,
+            minigimbal.raw_yaw_vel * MOTOR_RAD_TO_ANGLE,
             minigimbal_filter.yaw_speed_set.out);
 
         /* Pitch 角度环 */

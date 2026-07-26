@@ -98,6 +98,7 @@ extern void pid_reset(PID_t *pid, float kp, float ki, float kd);
   */
 extern float pid_calc(PID_t *pid, float get, float set);
 extern float pid_calc_balance(PID_t *pid, float get, float set,float gyro_y);
+extern float pid_loop_calc_balance(PID_t *pid,float get,float set,float gyro_y,float max_value,float min_value);
 extern float pid_calc_KI_Separation(PID_t* pid,float get,float set,float err_threshold);
 extern float pid_feedforward_calc(PID_t *pid,float get, float set,float feedforward_k);
 extern float pid_loop_calc(PID_t *pid,float get,float set,float max_value,float min_value);

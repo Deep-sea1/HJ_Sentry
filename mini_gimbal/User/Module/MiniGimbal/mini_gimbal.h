@@ -44,6 +44,9 @@
 #define MAIN_YAW_CENTER_DEADBAND         (20.0f)
 #define MAIN_YAW_CENTER_SIGN             (1.0f)
 
+/* 置 1 可在非自瞄锁定状态下持续执行归中，供现场调试使用。 */
+#define MAIN_YAW_CENTER_DEBUG_ALWAYS_ENABLE (0)
+
 /* Pitch 轴角度范围与回中步长（-30~44度） */
 #define MINI_PITCH_MAX_ANGLE            (35)
 #define MINI_PITCH_MIN_ANGLE            (-31)
@@ -53,16 +56,16 @@
 #define MINI_GIMBAL_RC_MOVE_RATIO_YAW   0.88f
 
 /* Yaw 轴手动角度环 PID */
-#define MINI_GIMBAL_YAW_ANGLE_PID_KP    6.0f
+#define MINI_GIMBAL_YAW_ANGLE_PID_KP    150.0f
 #define MINI_GIMBAL_YAW_ANGLE_PID_KI    0.0f
-#define MINI_GIMBAL_YAW_ANGLE_PID_KD    250.0f
+#define MINI_GIMBAL_YAW_ANGLE_PID_KD    200.0f
 #define MINI_GIMBAL_YAW_ANGLE_MAX_OUT   20000.f
 #define MINI_GIMBAL_YAW_ANGLE_MAX_IOUT  10.0f
 
 /* Yaw 轴手动速度环 PID */
-#define MINI_GIMBAL_YAW_SPEED_PID_KP    60.0f
+#define MINI_GIMBAL_YAW_SPEED_PID_KP    150.0f
 #define MINI_GIMBAL_YAW_SPEED_PID_KI    0.0f
-#define MINI_GIMBAL_YAW_SPEED_PID_KD    500.0f
+#define MINI_GIMBAL_YAW_SPEED_PID_KD    200.0f
 #define MINI_GIMBAL_YAW_SPEED_MAX_OUT   20000.f
 #define MINI_GIMBAL_YAW_SPEED_MAX_IOUT  50.f
 
