@@ -433,26 +433,12 @@ static void mini_gimbal_state_init(void)
         MINI_GIMBAL_YAW_ANGLE_PID_KI,
         MINI_GIMBAL_YAW_ANGLE_PID_KD);
     pid_init(
-        &minigimbal.yaw.auto_angle_p,
-        MINI_GIMBAL_YAW_AUTO_ANGLE_MAX_OUT,
-        MINI_GIMBAL_YAW_AUTO_ANGLE_MAX_IOUT,
-        MINI_GIMBAL_YAW_AUTO_ANGLE_PID_KP,
-        MINI_GIMBAL_YAW_AUTO_ANGLE_PID_KI,
-        MINI_GIMBAL_YAW_AUTO_ANGLE_PID_KD);
-    pid_init(
         &minigimbal.yaw.speed_p,
         MINI_GIMBAL_YAW_SPEED_MAX_OUT,
         MINI_GIMBAL_YAW_SPEED_MAX_IOUT,
         MINI_GIMBAL_YAW_SPEED_PID_KP,
         MINI_GIMBAL_YAW_SPEED_PID_KI,
         MINI_GIMBAL_YAW_SPEED_PID_KD);
-    pid_init(
-        &minigimbal.yaw.auto_speed_p,
-        MINI_GIMBAL_YAW_AUTO_SPEED_MAX_OUT,
-        MINI_GIMBAL_YAW_AUTO_SPEED_MAX_IOUT,
-        MINI_GIMBAL_YAW_AUTO_SPEED_PID_KP,
-        MINI_GIMBAL_YAW_AUTO_SPEED_PID_KI,
-        MINI_GIMBAL_YAW_AUTO_SPEED_PID_KD);
 
     /* 初始化 Pitch 双环 PID */
     pid_init(
@@ -462,13 +448,6 @@ static void mini_gimbal_state_init(void)
         MINI_GIMBAL_PITCH_ANGLE_PID_KP,
         MINI_GIMBAL_PITCH_ANGLE_PID_KI,
         MINI_GIMBAL_PITCH_ANGLE_PID_KD);
-    pid_init(
-        &minigimbal.pitch.auto_angle_p,
-        MINI_GIMBAL_PITCH_AUTO_ANGLE_MAX_OUT,
-        MINI_GIMBAL_PITCH_AUTO_ANGLE_MAX_IOUT,
-        MINI_GIMBAL_PITCH_AUTO_ANGLE_PID_KP,
-        MINI_GIMBAL_PITCH_AUTO_ANGLE_PID_KI,
-        MINI_GIMBAL_PITCH_AUTO_ANGLE_PID_KD);
 
     /* 初始化一阶滤波器 */
     first_order_filter_init(&minigimbal_filter.yaw_speed_set, 0.01f, 0.8f);
@@ -860,12 +839,12 @@ static void mini_gimbal_hj_mpc_control_loop_calculate(int mode)
 
         case MINI_AUTO_CTRL:
             first_order_filter_cali(&minigimbal_filter.auto_yaw_angle_set, minigimbal.yaw.absolute_angle_set);
-            yaw_angle_pid = &minigimbal.yaw.auto_angle_p;
-            yaw_speed_pid = &minigimbal.yaw.auto_speed_p;
+            yaw_angle_pid = &minigimbal.yaw.angle_p;
+            yaw_speed_pid = &minigimbal.yaw.speed_p;
             yaw_angle_get = minigimbal.yaw.absolute_angle_get;
             yaw_angle_set = minigimbal_filter.auto_yaw_angle_set.out;
             yaw_speed_sign = 1.0f;
-            yaw_speed_max = MINI_GIMBAL_YAW_AUTO_SPEED_MAX_OUT;
+            yaw_speed_max = MINI_GIMBAL_YAW_SPEED_MAX_OUT;
             minigimbal.yaw_mpc.vel_set = gimbal_ctrl.yaw_vel;
             minigimbal.yaw_mpc.acc_set = gimbal_ctrl.yaw_acc;
             first_order_filter_cali(&minigimbal_filter.auto_pitch_angle_set, minigimbal.pitch.absolute_angle_set);
@@ -914,7 +893,7 @@ static void mini_gimbal_hj_mpc_control_loop_calculate(int mode)
 
     first_order_filter_cali(&minigimbal_filter.auto_pitch_angle_set, minigimbal.pitch.absolute_angle_set);
     minigimbal.pitch.target_speed = pid_calc(
-        &minigimbal.pitch.auto_angle_p,
+        &minigimbal.pitch.angle_p,
         minigimbal.pitch.absolute_angle_get,
         minigimbal_filter.auto_pitch_angle_set.out);
 }
@@ -922,8 +901,8 @@ static void mini_gimbal_hj_mpc_control_loop_calculate(int mode)
 /* 控制算法选择：只在此处切换原 PID 与 HJ_MPC。 */
 static void mini_gimbal_control_loop_select(int mode)
 {
-    mini_gimbal_control_loop_calculate(mode);
-    // mini_gimbal_hj_mpc_control_loop_calculate(mode);
+    // mini_gimbal_control_loop_calculate(mode);
+    mini_gimbal_hj_mpc_control_loop_calculate(mode);
 }
 
 /* 闭环控制计算：根据控制方式计算 Yaw 电流和 Pitch 目标速度 */
