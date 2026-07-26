@@ -853,33 +853,12 @@ static void mini_gimbal_control_loop_calculate(int mode)
             minigimbal.raw_yaw_vel,
             180,
             -180);
-
-        minigimbal.yaw_mpc.vel_set = gimbal_ctrl.yaw_vel;
-        minigimbal.yaw_mpc.acc_set = gimbal_ctrl.yaw_acc;
         first_order_filter_cali(&minigimbal_filter.auto_yaw_speed_set, minigimbal.yaw.speed_set);
-        minigimbal.yaw.speed_set = minigimbal_filter.auto_yaw_speed_set.out + minigimbal.yaw_mpc.vel_set;
-        minigimbal.yaw.speed_set = fp32_constrain(
-            minigimbal.yaw.speed_set,
-            -MINI_GIMBAL_YAW_SPEED_MAX_OUT,
-            MINI_GIMBAL_YAW_SPEED_MAX_OUT);
-
         // 速度环
-        minigimbal.yaw_mpc.pid_current = pid_calc(
+        minigimbal.yaw.give_current = (int16_t)pid_calc(
             &minigimbal.yaw.speed_p,
-            minigimbal.raw_yaw_vel * MOTOR_RAD_TO_ANGLE,
-            minigimbal.yaw.speed_set);
-
-        minigimbal.yaw_mpc.ff_current = -(
-            MPC_YAW_JE * minigimbal.yaw_mpc.acc_set +
-            MPC_YAW_BE * minigimbal.yaw_mpc.vel_set);
-        minigimbal.yaw_mpc.final_current =
-            minigimbal.yaw_mpc.pid_current * minigimbal.yaw_mpc.pidp +
-            minigimbal.yaw_mpc.ff_current * minigimbal.yaw_mpc.ffp;
-        minigimbal.yaw_mpc.final_current = fp32_constrain(
-            minigimbal.yaw_mpc.final_current,
-            -MINI_GIMBAL_YAW_SPEED_MAX_OUT,
-            MINI_GIMBAL_YAW_SPEED_MAX_OUT);
-        minigimbal.yaw.give_current = (int16_t)minigimbal.yaw_mpc.final_current;
+        minigimbal.raw_yaw_vel * MOTOR_RAD_TO_ANGLE,
+        minigimbal_filter.auto_yaw_speed_set.out);
 
         /* 自动模式下的 Pitch 角度环 */
         first_order_filter_cali(&minigimbal_filter.auto_pitch_angle_set, minigimbal.pitch.absolute_angle_set);
