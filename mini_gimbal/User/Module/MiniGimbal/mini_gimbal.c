@@ -411,7 +411,7 @@ static void mini_gimbal_main_yaw_manual_center_ctrl(void)
 #else
     if (gimbal_ctrl.target_lock == 0x31)
     {
-        mini_gimbal_main_yaw_center_handle(dt_ms);
+        // mini_gimbal_main_yaw_center_handle(dt_ms);
     }
 #endif
 }
@@ -887,7 +887,7 @@ static void mini_gimbal_control_loop_calculate(int mode)
             &minigimbal.pitch.angle_p,
             minigimbal.pitch.absolute_angle_get,
             minigimbal_filter.auto_pitch_angle_set.out,
-            minigimbal.raw_pitch_vel * MOTOR_RAD_TO_ANGLE);
+            minigimbal.raw_pitch_vel);
     }
 }
 
