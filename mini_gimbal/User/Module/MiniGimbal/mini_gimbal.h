@@ -227,7 +227,6 @@ typedef struct
 /* 小云台滤波器集合 */
 typedef struct
 {
-    first_order_filter_type_t yaw_speed_get;
     first_order_filter_type_t yaw_speed_set;
     first_order_filter_type_t auto_yaw_angle_set;
     first_order_filter_type_t auto_pitch_angle_set;
