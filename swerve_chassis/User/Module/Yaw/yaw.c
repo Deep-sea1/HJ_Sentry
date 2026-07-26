@@ -54,6 +54,8 @@ static void yaw_set_mode(void)
         case CHASSIS_GIMBAL_LINK:
         case CHASSIS_RC_MOVE:
         case CHASSIS_RC_SPIN:
+            yaw.mode = YAW_RC;
+            break;
         case CHASSIS_AUTO:
             yaw.mode = YAW_AUTO;
             break;
@@ -86,7 +88,7 @@ static void yaw_update_target_angle(void)
 
         case YAW_RC:
             if(chassis.mode[NOW] != CHASSIS_RELAX) {
-                yaw.absolute_angle_set += (fp32)chassis.cmd_data.vw * 0.003;
+                yaw.absolute_angle_set = chassis.cmd_data.yaw_angle;
             }
             yaw.absolute_angle_set = angle_normalization(yaw.absolute_angle_set);
             break;
@@ -142,7 +144,7 @@ void yaw_init(void)
     pid_init(&(yaw.angle_p), YAW_ANGLE_MAX_OUT, YAW_ANGLE_MAX_IOUT,
              YAW_ANGLE_PID_KP, YAW_ANGLE_PID_KI, YAW_ANGLE_PID_KD);
 
-    first_order_filter_init(&yaw_ctrl_filter, 0.01, 6.0);
+    first_order_filter_init(&yaw_ctrl_filter, 0.01, 9.0);
     first_order_filter_init(&yaw_pos_filter, 0.01, 0.15);
 
     yaw_ctrl_filter.out = 0.0f;

@@ -121,9 +121,8 @@ static fp32 main_yaw_target_angle = 0.0f;
 static uint8_t main_yaw_target_active = 0;
 static uint8_t main_yaw_lock_last = 0;
 static uint32_t main_yaw_target_start_tick = 0;
-static fp32 main_yaw_request = 0;
 static uint8_t main_yaw_manual_active = 0;
-static uint8_t main_yaw_fast_mode = 0;
+static uint32_t main_yaw_manual_last_tick = 0;
 static Chassis_Mode_e main_yaw_manual_mode = CHASSIS_RELAX;
 uint8_t auto_main_yaw_locked = 0;
 static uint32_t last_competition_info_tx_tick = 0;
@@ -350,10 +349,11 @@ static void mini_gimbal_main_yaw_auto_ctrl(void)
  */
 static void mini_gimbal_main_yaw_manual_center_ctrl(void)
 {
-    fp32 request_delta;
     fp32 center_error;
-    fp32 step_limit;
     uint32_t now = HAL_GetTick();
+    uint32_t dt_ms;
+    int16_t yaw_rc;
+    fp32 yaw_rc_step;
 
     if (minigimbal.mode == MINI_GIMBAL_RELAX ||
         minigimbal.mode == MINI_GIMBAL_INIT ||
@@ -362,65 +362,57 @@ static void mini_gimbal_main_yaw_manual_center_ctrl(void)
         chassis_ctrl.mode == CHASSIS_AUTO)
     {
         main_yaw_manual_active = 0;
-        main_yaw_fast_mode = 0;
+        main_yaw_manual_last_tick = now;
         return;
     }
 
     if (main_yaw_manual_active == 0 || main_yaw_manual_mode != chassis_ctrl.mode)
     {
         main_yaw_dir = main_yaw_data;
-        main_yaw_request = main_yaw_data;
         main_yaw_manual_mode = chassis_ctrl.mode;
         main_yaw_manual_active = 1;
-        main_yaw_fast_mode = 0;
+        main_yaw_manual_last_tick = now;
     }
 
     if (main_yaw_ctrl_pending != 0)
     {
-        main_yaw_request = theta_format(main_yaw_ctrl.main_yaw);
-        main_yaw_dir = main_yaw_request;
+        main_yaw_dir = theta_format(main_yaw_ctrl.main_yaw);
         main_yaw_ctrl_pending = 0;
-        main_yaw_fast_mode = 0;
+        main_yaw_manual_last_tick = now;
         return;
     }
 
     if ((now - main_yaw_ctrl_last_rx_tick) <= MAIN_YAW_FAST_CTRL_HOLD_MS)
     {
+        main_yaw_manual_last_tick = now;
         return;
     }
 
-    if (chassis_ctrl.mode == CHASSIS_RC_MOVE ||
-        chassis_ctrl.mode == CHASSIS_RC_SPIN ||
-        chassis_ctrl.mode == CHASSIS_GIMBAL_LINK)
+    dt_ms = now - main_yaw_manual_last_tick;
+    main_yaw_manual_last_tick = now;
+    if (dt_ms > MAIN_YAW_MANUAL_MAX_DT_MS)
     {
-        main_yaw_request = theta_format(
-            main_yaw_request +
-            (fp32)rc_ctrl.rc.ch[CHASSIS_VW_CHANNEL] * MAIN_YAW_RC_STEP_PER_CHANNEL);
+        dt_ms = MAIN_YAW_MANUAL_MAX_DT_MS;
+    }
+
+    yaw_rc = rc_ctrl.rc.ch[CHASSIS_VW_CHANNEL];
+    if (fabsf((fp32)yaw_rc) > MAIN_YAW_RC_DEADBAND)
+    {
+        yaw_rc_step = (chassis_ctrl.mode == CHASSIS_GIMBAL_LINK) ?
+            MAIN_YAW_RC_LINK_STEP_PER_CHANNEL : MAIN_YAW_RC_MOVE_STEP_PER_CHANNEL;
+        main_yaw_dir = theta_format(
+            main_yaw_dir + (fp32)yaw_rc * yaw_rc_step * (fp32)dt_ms);
+        return;
     }
 
     center_error = minigimbal.yaw.relative_angle_get - MAIN_YAW_CENTER_ANGLE;
     if (isfinite(center_error) && fabsf(center_error) > MAIN_YAW_CENTER_DEADBAND)
     {
-        main_yaw_request = theta_format(
-            main_yaw_request +
+        main_yaw_dir = theta_format(
+            main_yaw_dir +
             ((center_error > 0.0f) ? -MAIN_YAW_CENTER_SIGN : MAIN_YAW_CENTER_SIGN) *
-            MAIN_YAW_SLOW_STEP_PER_LOOP);
+            MAIN_YAW_SLOW_STEP_PER_LOOP * (fp32)dt_ms);
     }
-
-    request_delta = theta_format(main_yaw_request - main_yaw_dir);
-    if (main_yaw_fast_mode == 0 && fabsf(request_delta) > MAIN_YAW_FAST_JUMP_ANGLE)
-    {
-        main_yaw_fast_mode = 1;
-    }
-    else if (main_yaw_fast_mode != 0 && fabsf(request_delta) <= MAIN_YAW_FAST_FINISH_ANGLE)
-    {
-        main_yaw_fast_mode = 0;
-    }
-
-    step_limit = (main_yaw_fast_mode != 0) ?
-        MAIN_YAW_FAST_STEP_PER_LOOP : MAIN_YAW_SLOW_STEP_PER_LOOP;
-    main_yaw_dir = theta_format(
-        main_yaw_dir + fp32_constrain(request_delta, -step_limit, step_limit));
 }
 
 /* 小云台初始化：完成 PID、滤波器和回中状态配置 */
@@ -812,7 +804,7 @@ static void mini_gimbal_relax_handle(void)
     main_yaw_lock_last = 0;
     main_yaw_target_start_tick = 0;
     main_yaw_manual_active = 0;
-    main_yaw_fast_mode = 0;
+    main_yaw_manual_last_tick = HAL_GetTick();
 
     /* 发射机构同步失能 */
     Launcher_Relax_Handle();
