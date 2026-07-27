@@ -198,7 +198,7 @@ typedef struct RobotModeControl {
 
 typedef struct
 {
-    uint8_t posture_cmd; // 1=进攻 2=防御 3=移动
+    uint8_t posture_cmd; // 1-3=普通进攻/防御/移动姿态，4-6=强化进攻/防御/移动姿态
 } sentry_posture_cmd_t;
 
 typedef struct

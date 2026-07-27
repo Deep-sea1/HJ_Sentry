@@ -1,10 +1,9 @@
-//
 // Created by xhuanc on 2021/10/23.
 //
 
 #ifndef _REFEREE_H_
 #define _REFEREE_H_
-#include "struct_typedef.h"
+#include "Struct_Typedef.h"
 #include "stdbool.h"
 
 #define REFREE_HEADER_SOF 0xA5
@@ -41,7 +40,7 @@ typedef enum
     /服务器→全体机器人  常规链路
 	ID: 0x0001  Byte:  11   比赛状态数据       		发送频率 1Hz
 	ID: 0x0002  Byte:  1    比赛结果数据         		比赛结束后发送
-	ID: 0x0003  Byte:  16   比赛机器人血量数据   		3Hz发送       **
+	ID: 0x0003  Byte:  20   比赛机器人血量数据   		3Hz发送       **
 
     /服务器→己方全体机器人  常规链路
 	ID: 0x0101  Byte:  4    场地事件数据   		    1Hz事件改变后发送
@@ -51,7 +50,7 @@ typedef enum
     ID: 0X0104  Byte:  3    裁判警告数据              1Hz
 
     /主控模块→对应机器人     常规链路
-	ID: 0X0201  Byte: 13    机器人性能体系数据        	10Hz
+	ID: 0X0201  Byte: 17    机器人性能体系数据        	10Hz
 	ID: 0X0202  Byte: 14    实时功率热量数据   		10Hz
 	ID: 0x0203  Byte: 16    机器人位置数据           	1Hz
 
@@ -63,32 +62,32 @@ typedef enum
 	ID: 0x0207  Byte:  7    实时射击数据           	子弹发射后发送
 
 
-	ID: 0x0208  Byte:  6    弹丸剩余数量  仅英雄 空中机器人 哨兵 步兵 10Hz
+	ID: 0x0208  Byte:  8    弹丸剩余数量  仅英雄 空中机器人 哨兵 步兵 10Hz
 	ID: 0x0209  Byte:  5    机器人RFID状态               3Hz
     ID: 0x020B  Byte:  40   地面机器人位置数据   仅哨兵     1Hz
-    ID: 0x020D  Byte:  4    自主决策信息同步    仅哨兵     1Hz
+    ID: 0x020D  Byte: 14    自主决策信息同步    仅哨兵     1Hz
 
-	ID: 0x0301  Byte:  127  机器人间交互数据           	发送方触发发送,上限为30Hz
+    ID: 0x0301  Byte:  118  机器人间交互数据               发送方触发发送,上限为30Hz
     ID: 0x0302  Byte:  30   自定义控制器与机器人交互数据（图传）    30Hz发送端触发发送
     ID: 0x0303  Byte:  15   选手端小地图交互数据          选手端触发发送
-    ID: 0x0304  Byte:  12   键鼠遥控数据                30Hz
-    ID: 0x0305  Byte:  24   选手端小地图接收雷达数据       5Hz
+    ID: 0x0305  Byte:  48   选手端小地图接收雷达数据       5Hz
     ID: 0x0306  Byte:  8    自定义控制器与选手端交互数据（常规）  30Hz
     ID: 0x0307  Byte:  103  选手端小地图接收哨兵数据        1Hz
     ID: 0x0308  Byte:  34   选手端小地图接收机器人数据       3Hz
 
     /图传链路
     ID: 0x0309  Byte:  30   自定义控制器接收机器人数据       10Hz
-    ID：0x0310  Byte:  150   机器人发送给自定义客户端的数据   50Hz
+    ID：0x0310  Byte:  300   机器人发送给自定义客户端的数据   50Hz
+    ID：0x0311  Byte:  30   自定义客户端发送给机器人的自定义指令 75Hz
     ID: 0X0F01  Byte:1      设置图传出图信道               1Hz
     ID：0x0F02  Byte：1      查询当前出图信道               2Hz
     /雷达无线链路
-    ID：0x0A01  Byte：1      对方机器人的位置坐标             10Hz
-    ID：0x0A02  Byte：1      对方机器人的血量信息             10Hz
-    ID：0x0F02  Byte：1      对方机器人的剩余发弹量信息        10Hz
-    ID：0x0F02  Byte：1      对方队伍的宏观状态信息           10Hz
-    ID：0x0F02  Byte：1      对方各机器人当前增益效果         10Hz
-    ID：0x0F02  Byte：1      对方干扰波密钥                 10Hz
+    ID：0x0A01  Byte：24     对方机器人的位置坐标             10Hz
+    ID：0x0A02  Byte：12     对方机器人的血量信息             10Hz
+    ID：0x0A03  Byte：10     对方机器人的剩余发弹量信息        10Hz
+    ID：0x0A04  Byte：8      对方队伍的宏观状态信息           10Hz
+    ID：0x0A05  Byte：41     对方各机器人当前增益效果         10Hz
+    ID：0x0A06  Byte：6      对方干扰波密钥                 10Hz
 */
 
 typedef enum
@@ -126,6 +125,7 @@ typedef enum
     Referee_ID_custom_info                        = 0x0308,//选手端小地图接收机器人数据
     Referee_ID_robot_custom_data                  = 0x0309, // 自定义控制器接收机器人数据
     Referee_ID_robot_custom_data_2                = 0x0310, // 机器人发送给自定义客户端的数据
+    Referee_ID_robot_custom_cmd                   = 0x0311, // 自定义客户端发送给机器人的自定义指令
 
     // -------- V1.1.0 新增雷达无线链路 --------
     Referee_ID_radar_enemy_pos                    = 0x0A01,// 对方机器人位置坐标
@@ -151,15 +151,15 @@ typedef enum
 
     Referee_LEN_game_status       				= 11,	//0x0001
     Referee_LEN_game_result       				= 1,	//0x0002
-    Referee_LEN_game_robot_hp       		    = 16,	//0x0003  比赛机器人血量数据
+    Referee_LEN_game_robot_hp       		    = 20,	//0x0003  比赛机器人血量数据
 
     Referee_LEN_event_data  					= 4,	//0x0101  场地事件数据
     Referee_LEN_referee_warning                 = 3,                 //裁判系统警告 0x0104
     Referee_LEN_dart_info                       = 3,                 //飞镖发射口倒计时 0x0105
 
-    Referee_LEN_robot_status    			    = 13,	//0x0201    机器人性能体系数据
+    Referee_LEN_robot_status    			    = 17,	//0x0201    机器人性能体系数据
     Referee_LEN_power_heat_data   				= 14,	//0x0202    实时功率热量数据
-    Referee_LEN_game_robot_pos        			= 12,	//0x0203    机器人位置数据
+    Referee_LEN_game_robot_pos        			= 16,	//0x0203    机器人位置数据
     Referee_LEN_buff        				    =  8,	//0x0204    机器人增益数据
     Referee_LEN_hurt_data        				=  1,	//0x0206    伤害状态数据
     Referee_LEN_shoot_data       				=  7,	//0x0207	实时射击数据
@@ -168,7 +168,7 @@ typedef enum
     Referee_LEN_dart_client_cmd                 =  6,    //0x020A    飞镖选手端指令数据
     Referee_LEN_ground_robot_position           = 40,   //0x020B    地面机器人数据
     Referee_LEN_radar_mark_data                 =  2,    //0x020C    雷达标记进度数据
-    Referee_LEN_sentry_info                     =  6,    //0x020D    哨兵自主决策信息同步
+    Referee_LEN_sentry_info                     = 14,    //0x020D    哨兵自主决策信息同步
     Referee_LEN_radar_info                      =  1,    //0x020E    雷达自主决策信息同步
 
     Referee_LEN_custom_robt_data                = 30,
@@ -191,7 +191,7 @@ typedef enum
     Referee_LEN_radar_enemy_hp                  = 12,   // 0x0A02
     Referee_LEN_radar_enemy_ammo                = 10,   // 0x0A03
     Referee_LEN_radar_enemy_global_state        = 8,    // 0x0A04
-    Referee_LEN_radar_enemy_buff                = 36,   // 0x0A05
+    Referee_LEN_radar_enemy_buff                = 41,   // 0x0A05
     Referee_LEN_radar_enemy_key                 = 6,    // 0x0A06
     // --------------------------------
 
@@ -221,6 +221,9 @@ typedef enum {
     SENTRY_POSTURE_ATTACK  = 1, // 进攻姿态
     SENTRY_POSTURE_DEFENSE = 2, // 防御姿态
     SENTRY_POSTURE_MOBILE  = 3, // 移动姿态
+    SENTRY_POSTURE_ENHANCED_ATTACK  = 4, // 强化进攻姿态
+    SENTRY_POSTURE_ENHANCED_DEFENSE = 5, // 强化防御姿态
+    SENTRY_POSTURE_ENHANCED_MOBILE  = 6, // 强化移动姿态
 } Sentry_Posture_e;
 
 
@@ -262,20 +265,19 @@ typedef  struct
 }__packed  game_result_t;
 
 
-/* ID: 0x0003  Byte:  32    比赛机器人血量数据 */
-//协议变更：现在只发送己方机器人血量，不再发送敌方血量。
+/* ID: 0x0003  Byte: 20    比赛机器人血量数据 */
 typedef  struct
 {
     uint16_t ally_1_robot_HP;
     uint16_t ally_2_robot_HP;
     uint16_t ally_3_robot_HP;
     uint16_t ally_4_robot_HP;
-    uint16_t reserved;
+    int16_t damage_difference;
     uint16_t ally_7_robot_HP;
     uint16_t ally_outpost_HP;
     uint16_t ally_base_HP;
-
-
+    uint16_t enemy_outpost_HP;
+    uint16_t enemy_base_HP;
 } __packed game_robot_HP_t;
 
 
@@ -317,19 +319,17 @@ typedef  struct
 
 typedef struct
 {
-    uint32_t gold_exchange_num : 11;      // Bit 0-10: 远程兑换金币数量
-    uint32_t resurrect_exchange : 1;      // Bit 11: 远程兑换复活
-    uint32_t bullet_exchange_num : 5;     // Bit 12-16: 远程兑换发弹量（单次）
-    uint32_t bullet_exchange_times : 4;   // Bit 17-20: 远程兑换发弹量次数
+    uint32_t confirm_resurrection : 1;     // Bit 0: 确认复活
+    uint32_t exchange_resurrection : 1;    // Bit 1: 确认兑换立即复活
+    uint32_t exchange_ammo_num : 11;       // Bit 2-12: 将要兑换的允许发弹量
+    uint32_t remote_ammo_times : 4;        // Bit 13-16: 远程兑换允许发弹量请求次数
+    uint32_t remote_hp_times : 4;          // Bit 17-20: 远程兑换血量请求次数
+    uint32_t posture_cmd : 3;              // Bit 21-23: 姿态指令，1-6
+    uint32_t activate_rune : 1;            // Bit 24: 确认激活能量机关
+    uint32_t reserved : 7;                 // Bit 25-31: 保留位
+} __packed sentry_decision_t;
 
-    // 关键位：哨兵目标姿态
-    // 0: 无动作, 1: 进攻姿态, 2: 防御姿态, 3: 移动姿态
-    uint32_t posture_cmd : 2;             // Bit 21-22
-
-    uint32_t reserved : 9;                // Bit 23-31: 保留位
-} sentry_decision_t;
-
-/* ID: 0X0201  Byte: 13    机器人状态数据 */
+/* ID: 0X0201  Byte: 17    机器人状态数据 */
 typedef struct
 {
     uint8_t robot_id;
@@ -339,6 +339,7 @@ typedef struct
     uint16_t shooter_barrel_cooling_value;
     uint16_t shooter_barrel_heat_limit;
     uint16_t chassis_power_limit;
+    float bullet_speed_limit;
 
     uint8_t power_management_gimbal_output : 1;
     uint8_t power_management_chassis_output : 1;
@@ -365,12 +366,13 @@ typedef  struct
     uint16_t buffer_energy;
 } __packed chassis_power_t;
 
-/* ID: 0x0203  Byte: 12    机器人位置数据 */
+/* ID: 0x0203  Byte: 16    机器人位置数据 */
 typedef  struct
 {
     float x;
     float y;
     float angle;
+    uint8_t reserved[4]; // 协议总览规定的 4 字节保留位
 } __packed robot_pos_t;
 
 
@@ -465,9 +467,27 @@ typedef struct
     uint16_t mark_progress;
 }__packed radar_mark_data_t;
 
-/* ID: 0x020D   Byte: 6     哨兵自主决策信息同步 */
+typedef enum
+{
+    RADAR_MARK_ENEMY_HERO_VULNERABLE       = (1U << 0),
+    RADAR_MARK_ENEMY_ENGINEER_VULNERABLE   = (1U << 1),
+    RADAR_MARK_ENEMY_INFANTRY3_VULNERABLE  = (1U << 2),
+    RADAR_MARK_ENEMY_INFANTRY4_VULNERABLE  = (1U << 3),
+    RADAR_MARK_ENEMY_AERIAL_SPECIAL        = (1U << 4),
+    RADAR_MARK_ENEMY_SENTRY_VULNERABLE     = (1U << 5),
+    RADAR_MARK_ALLY_HERO_SPECIAL           = (1U << 6),
+    RADAR_MARK_ALLY_ENGINEER_SPECIAL       = (1U << 7),
+    RADAR_MARK_ALLY_INFANTRY3_SPECIAL      = (1U << 8),
+    RADAR_MARK_ALLY_INFANTRY4_SPECIAL      = (1U << 9),
+    RADAR_MARK_ALLY_AERIAL_SPECIAL         = (1U << 10),
+    RADAR_MARK_ALLY_SENTRY_SPECIAL         = (1U << 11),
+    RADAR_MARK_ENEMY_AERIAL_AIMED          = (1U << 12),
+    RADAR_MARK_ENEMY_AERIAL_COUNTERED      = (1U << 13),
+    RADAR_MARK_ALLY_AERIAL_AIMED           = (1U << 14),
+    RADAR_MARK_ALLY_AERIAL_COUNTERED       = (1U << 15),
+} radar_mark_mask_e;
 
-/* ID: 0x020D   Byte: 6     哨兵自主决策信息同步 (V1.2.0) */
+/* ID: 0x020D   Byte: 14    哨兵自主决策信息同步 (V2.0.0) */
 typedef struct
 {
     uint32_t exchange_ammo_num : 11;         // Bit 0-10: 成功兑换的发弹量
@@ -485,32 +505,27 @@ typedef struct
     uint16_t team_ammo_exchange_left : 11;   // Bit 1-11: 队伍 17mm 允许发弹量剩余可兑换数
     uint16_t posture : 2;                    // Bit 12-13: 哨兵当前姿态
     uint16_t can_activate_rune : 1;          // Bit 14: 能量机关是否能够进入正在激活状态
-    uint16_t reserved_2 : 1;                 // Bit 15: 保留
+    uint16_t is_enhanced_posture : 1;        // Bit 15: 当前是否为强化姿态
 } __packed sentry_info_2_t;
+
+typedef struct
+{
+    uint8_t attack_duration;                  // 普通进攻姿态弱化前剩余时长，秒
+    uint8_t defense_duration;                 // 普通防御姿态弱化前剩余时长，秒
+    uint8_t mobile_duration;                  // 普通移动姿态弱化前剩余时长，秒
+    uint8_t reserved_1;
+    uint8_t enhanced_attack_duration;         // 强化进攻姿态剩余时长，秒
+    uint8_t enhanced_defense_duration;        // 强化防御姿态剩余时长，秒
+    uint8_t enhanced_mobile_duration;         // 强化移动姿态剩余时长，秒
+    uint8_t reserved_2;
+} __packed sentry_info_3_t;
 
 typedef struct
 {
     sentry_info_1_t info1; // 对应 4 字节的 sentry_info
     sentry_info_2_t info2; // 对应 2 字节的 sentry_info_2
+    sentry_info_3_t info3; // 对应 8 字节的 sentry_info_3
 } __packed sentry_info_t;
-
-/* ------------------ 0x020D 哨兵决策信息同步数据段 ------------------ */
-// typedef struct
-// {
-//     uint32_t exchanged_bullet        : 11; // bit0-10: 成功兑换的允许发弹量
-//     uint32_t remote_bullet_times     : 4;  // bit11-14: 远程兑换发弹量次数
-//     uint32_t remote_hp_times         : 4;  // bit15-18: 远程兑换血量次数
-//     uint32_t can_confirm_revive      : 1;  // bit19: 可确认免费复活
-//     uint32_t can_exchange_revive     : 1;  // bit20: 可兑换立即复活
-//     uint32_t exchange_revive_cost    : 10; // bit21-30: 立即复活所需金币
-//     uint32_t reserved                : 1;  // bit31
-
-//     uint16_t reserved2               : 12; // bit0-11: 保留
-//     uint16_t current_posture         : 2;  // bit12-13: 1=进攻, 2=防御, 3=移动
-//     uint16_t rune_can_activate       : 1;  // bit14: 能量机关可激活
-//     uint16_t reserved3               : 1;  // bit15
-// } __packed sentry_info_t;
-
 
 /* ID: 0x020E   Byte: 1     雷达自主决策信息同步 */
 typedef  struct
@@ -566,7 +581,7 @@ typedef struct
     uint32_t enemy_status_mask; // 占领状态位掩码 (补给区/高地/堡垒/前哨站/基地/交互模块)
 } __packed radar_enemy_global_state_t;
 
-/* ID: 0x0A05  Byte: 36   对方各机器人当前增益效果  */
+/* ID: 0x0A05  Byte: 41   对方各机器人当前增益效果及主要状态  */
 typedef struct
 {
     // 对方英雄 (1+2+1+1+2 = 7)
@@ -600,6 +615,11 @@ typedef struct
     uint8_t  sentry_vulnerability_buff;
     uint16_t sentry_attack_buff;
     uint8_t  sentry_posture; // 对方哨兵姿态
+    uint8_t  hero_status;    // 0存活，1战亡，2无敌未虚弱，3无敌且虚弱
+    uint8_t  engineer_status;
+    uint8_t  infantry_3_status;
+    uint8_t  infantry_4_status;
+    uint8_t  sentry_status;
 } __packed radar_enemy_buff_t;
 
 /* ID: 0x0A06  Byte: 6    对方干扰波密钥  */
@@ -607,6 +627,13 @@ typedef struct
 {
     uint8_t key_code[6]; // ASCII编码
 } __packed radar_enemy_key_t;
+
+_Static_assert(sizeof(frame_header_struct_t) == 5U, "frame header size mismatch");
+_Static_assert(sizeof(game_robot_HP_t) == Referee_LEN_game_robot_hp, "0x0003 size mismatch");
+_Static_assert(sizeof(robot_status_t) == Referee_LEN_robot_status, "0x0201 size mismatch");
+_Static_assert(sizeof(robot_pos_t) == Referee_LEN_game_robot_pos, "0x0203 size mismatch");
+_Static_assert(sizeof(sentry_info_t) == Referee_LEN_sentry_info, "0x020D size mismatch");
+_Static_assert(sizeof(radar_enemy_buff_t) == Referee_LEN_radar_enemy_buff, "0x0A05 size mismatch");
 
 // =============================================================
 
@@ -760,9 +787,9 @@ typedef struct
     uint32_t bullet_num : 11;          // Bit 2-12: 将要兑换的发弹量值
     uint32_t bullet_remote_time : 4;   // Bit 13-16: 远程兑换发弹量请求次数
     uint32_t blood_remote_time : 4;    // Bit 17-20: 远程兑换血量请求次数
-    uint32_t posture : 2;              // Bit 21-22: 修改当前姿态指令
-    uint32_t rune_activate : 1;        // Bit 23: 确认激活能量机关
-    uint32_t reserved : 8;             // Bit 24-31: 保留
+    uint32_t posture : 3;              // Bit 21-23: 修改当前姿态指令，1-6
+    uint32_t rune_activate : 1;        // Bit 24: 确认激活能量机关
+    uint32_t reserved : 7;             // Bit 25-31: 保留
 } __packed sentry_cmd_t;
 
 
@@ -858,7 +885,7 @@ typedef  struct
     uint16_t data_cmd_id;   // 0x0301 的子内容 ID，这里固定为 0x0120（哨兵自主决策指令）
     uint16_t sender_id;     // 发送者机器人 ID，必须与当前机器人在裁判系统中的 robot_id 一致
     uint16_t receiver_id;   // 接收者 ID，0x0120 指令固定发给裁判系统服务器 0x8080
-    sentry_cmd_t sentry_cmd;// 4 字节哨兵自主决策数据段；当前仅使用其中 bit21~22 的姿态切换位
+    sentry_cmd_t sentry_cmd;// 4 字节哨兵自主决策数据段；当前使用 bit0 和 bit21~23
 }__packed robot_interaction_data_t;
 typedef struct
 {
@@ -868,6 +895,9 @@ typedef struct
     robot_interaction_data_t clientData;		//数据段
     uint16_t	FrameTail;								//帧尾
 }__packed ext_sentry_cmd_t;
+
+_Static_assert(sizeof(sentry_cmd_t) == 4U, "0x0120 payload size mismatch");
+_Static_assert(sizeof(robot_interaction_data_t) == 10U, "0x0120 interaction size mismatch");
 /*
 	学生机器人间通信 cmd_id 0x0301，内容 ID:0x0200~0x02FF
 	交互数据 机器人间通信：0x0301。
@@ -882,12 +912,12 @@ typedef struct
 	4 			2 		接收者的 ID 	需要校验接收者的 ID 正确性，
 										例如不能发送到敌对机器人的ID
 
-	6 			n 		数据段 			n 需要小于 113
+    6        n     数据段          n 不大于 112
 
 */
 //typedef  struct
 //{
-//    uint8_t data[113]; //数据段,n需要小于113
+//    uint8_t data[112]; //数据段,n不大于112
 //} __packed robot_interactive_data_t;
 
 typedef struct
@@ -952,7 +982,7 @@ typedef struct judge_info_struct {
  * |  4   |  2   | receiver_ID | 需要校验接收者的 ID 正确性					|
  * |      |      |             | 例如不能发送到敌对机器人的ID				|
  * +------|------|-------------|------------------------------------|
- * |  6   |  n   | 		Data     | n 需要小于 113 										|
+ * |  6   |  n   |     Data     | n 不大于 112                              |
  * +------+------+-------------+------------------------------------+
 */
 

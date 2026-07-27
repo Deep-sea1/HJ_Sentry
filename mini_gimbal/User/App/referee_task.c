@@ -1,12 +1,12 @@
-#include "referee_task.h"
+#include "Referee_Task.h"
 #include "string.h"
-#include "crc8_crc16.h"
+#include "CRC8_CRC16.h"
 #include "bsp_usart.h"
 #include "cmsis_os.h"
 #include <stdlib.h>
 #include "detect.h"
 #include "packet.h"
-#include "protocol_sentry.h"
+#include "Protocol_Sentry.h"
 #include "can_common.h"
 
 extern UART_HandleTypeDef huart6;
@@ -187,7 +187,10 @@ bool_t Referee_read_data(uint8_t *ReadFromUsart)
     {
         if(verify_CRC8_check_sum(ReadFromUsart,LEN_HEADER)) //CRC
         {
-            judge_length=ReadFromUsart[DATA_LENGTH]+LEN_HEADER+Referee_LEN_CMD_ID+Referee_LEN_FRAME_TAIL;
+            judge_length=Referee.FrameHeader.data_length
+                         + LEN_HEADER
+                         + Referee_LEN_CMD_ID
+                         + Referee_LEN_FRAME_TAIL;
             if(verify_CRC16_check_sum(ReadFromUsart,judge_length))
             {
 //                retval_tf=1;//表示数据可用
@@ -417,7 +420,7 @@ void sentry_send_cmd_data()
     }
     uint8_t need_confirm_free_resurrect = referee_need_confirm_free_resurrect();
     uint8_t posture_cmd_valid = (uint8_t)((posture_cmd >= SENTRY_POSTURE_ATTACK) &&
-                                          (posture_cmd <= SENTRY_POSTURE_MOBILE));
+                                          (posture_cmd <= SENTRY_POSTURE_ENHANCED_MOBILE));
 
     if (Referee.GameRobotStat.robot_id == 0)
     {
@@ -451,7 +454,7 @@ void sentry_send_cmd_data()
 
     if (posture_cmd_valid)
     {
-        sentry_cmd_raw |= ((uint32_t)(posture_cmd & 0x03U) << 21);
+        sentry_cmd_raw |= ((uint32_t)(posture_cmd & 0x07U) << 21);
     }
 
     memcpy(&tx_data.sentry_cmd, &sentry_cmd_raw, sizeof(sentry_cmd_raw));
@@ -479,9 +482,11 @@ void update_competition_info()//send to nuc
     competition.stage_remain_time = Referee.GameState.stage_remain_time;//比赛剩余时间
     competition.event_data = Referee.EventData.event_data;// 场地事件数据
     competition.our_outpost_hp = Referee.GameRobotHP.ally_outpost_HP;
+    competition.enemy_outpost_hp = Referee.GameRobotHP.enemy_outpost_HP;
     competition.remain_bullet = Referee.BulletRemaining.projectile_allowance_17mm;
     competition.our_sentry_hp = Referee.GameRobotHP.ally_7_robot_HP;
     competition.our_base_hp = Referee.GameRobotHP.ally_base_HP;
+    competition.enemy_base_hp = Referee.GameRobotHP.enemy_base_HP;
     competition.target_position_x=Referee.map_command.target_position_x;
     competition.target_position_y=Referee.map_command.target_position_y;
     if (competition.target_position_x != 0 || competition.target_position_y != 0) {
@@ -494,7 +499,7 @@ void update_competition_info()//send to nuc
 
 void Referee_Task(void const*argument){
     // 任务初始化延时20ms，确保其他任务或硬件初始化完成
-    osDelay(2000);
+    vTaskDelay(2000);
     // 记录当前系统时间（用于测试或计时）
     test_time = HAL_GetTick();
     while (1)
@@ -502,6 +507,6 @@ void Referee_Task(void const*argument){
         // 发送哨兵相关数据到裁判系统
         sentry_send_cmd_data();
         // 0x0301 机器人交互链路对姿态切换更适合持续以 10Hz 重发，避免 1Hz 指令过稀导致裁判系统侧状态长时间不更新
-        osDelay(200);
+        vTaskDelay(200);
     }
 }
