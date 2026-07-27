@@ -21,7 +21,6 @@ Yaw_t yaw = {
 
 first_order_filter_type_t yaw_ctrl_filter;   // 自动模式目标偏航角一阶滤波器
 first_order_filter_type_t yaw_pos_filter;
-static Chassis_Mode_e yaw_last_chassis_mode = CHASSIS_INIT;
 
 /** @brief 复位大Yaw角度环、速度补偿环与输出缓存 */
 static void yaw_reset_ctrl_state(void)
@@ -56,19 +55,16 @@ static void yaw_set_mode(void)
         case CHASSIS_RC_SPIN:
             yaw.mode = YAW_RC;
             break;
+
         case CHASSIS_AUTO:
             yaw.mode = YAW_AUTO;
             break;
     }
 
-    /* 位置控制模式或底盘模式切换时，丢弃上一模式的旧目标。 */
-    if(yaw.mode == YAW_AUTO &&
-       (last_mode != YAW_AUTO || chassis.mode[NOW] != yaw_last_chassis_mode)) {
+    /* 首次切入自动模式时，将滤波器输出对齐到当前反馈角。 */
+    if(yaw.mode == YAW_AUTO && last_mode != YAW_AUTO) {
         yaw_ctrl_filter.out = yaw.absolute_angle_get;
-        yaw_reset_ctrl_state();
     }
-
-    yaw_last_chassis_mode = chassis.mode[NOW];
 }
 
 /** @brief 依据当前模式生成本周期目标角 */
@@ -88,7 +84,7 @@ static void yaw_update_target_angle(void)
 
         case YAW_RC:
             if(chassis.mode[NOW] != CHASSIS_RELAX) {
-                yaw.absolute_angle_set = chassis.cmd_data.yaw_angle;
+                yaw.absolute_angle_set += (fp32)chassis.cmd_data.vw * 0.003;
             }
             yaw.absolute_angle_set = angle_normalization(yaw.absolute_angle_set);
             break;
