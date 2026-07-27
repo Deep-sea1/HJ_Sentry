@@ -365,8 +365,6 @@ static void mini_gimbal_state_init(void)
     minigimbal.last_mode = MINI_GIMBAL_RELAX;
 
     minigimbal.pitch_gravity_ff = PITCH_GRAVITY_RATIO;
-    minigimbal.yaw_mpc.ffp  = MPC_YAW_FFP;
-    minigimbal.yaw_mpc.pidp = MPC_YAW_PIDP;
 
     /* 设置编码器零位偏置 */
     minigimbal.yaw.motor_info.offset_ecd = 7050;
@@ -761,7 +759,7 @@ static void mini_gimbal_control_loop_calculate(int mode)
             &minigimbal.yaw.speed_p,
             minigimbal.raw_yaw_vel * MOTOR_RAD_TO_ANGLE,
             minigimbal.yaw.speed_set);
-        minigimbal.yaw_mpc.final_current = ((minigimbal.yaw_mpc.ff_current * minigimbal.yaw_mpc.ffp) +
+        minigimbal.yaw_mpc.final_current = ((minigimbal.yaw_mpc.ff_current * 0.01f) +
                                            (minigimbal.yaw_mpc.pid_current * 1.0f));
         minigimbal.yaw.give_current = (int16_t)minigimbal.yaw_mpc.final_current;
 

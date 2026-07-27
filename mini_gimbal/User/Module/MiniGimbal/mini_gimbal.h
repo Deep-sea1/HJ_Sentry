@@ -139,9 +139,6 @@ typedef struct
     fp32 pid_current;
     fp32 ff_current;
     fp32 final_current;
-
-    fp32 ffp;  //mpc前馈参与比例
-    fp32 pidp; //pid参与比例
 } MPC_t;
 
 /* 小云台主控制结构 */
