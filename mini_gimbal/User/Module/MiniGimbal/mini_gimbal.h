@@ -70,9 +70,9 @@
 #define MINI_GIMBAL_YAW_SPEED_MAX_IOUT  50.f
 
 /* Pitch 轴角度环 PID */
-#define MINI_GIMBAL_PITCH_ANGLE_PID_KP      0.65f
-#define MINI_GIMBAL_PITCH_ANGLE_PID_KI      0.0f
-#define MINI_GIMBAL_PITCH_ANGLE_PID_KD      0.1f
+#define MINI_GIMBAL_PITCH_ANGLE_PID_KP      0.5f
+#define MINI_GIMBAL_PITCH_ANGLE_PID_KI      0.0011f
+#define MINI_GIMBAL_PITCH_ANGLE_PID_KD      0.15f
 #define MINI_GIMBAL_PITCH_ANGLE_MAX_OUT     5.0f
 #define MINI_GIMBAL_PITCH_ANGLE_MAX_IOUT    180.0f
 
@@ -154,7 +154,6 @@ typedef struct
     MPC_t yaw_mpc;
     fp32 raw_yaw_vel;
     Mini_Gimbal_Motor_t pitch;
-    fp32 pitch_dm_kd;
     fp32 pitch_gravity_ff;
     MPC_t pitch_mpc;
     fp32 raw_pitch_vel;

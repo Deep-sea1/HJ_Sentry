@@ -443,21 +443,28 @@ static void mini_gimbal_can_send(void)
 
     /* 计算 Pitch 重力补偿并发送 DM 电机控制量 */
     if (patrol_state.detect_flag == 1) {
-        minigimbal.pitch_dm_kd = DM_KD_AUTO;
+        minigimbal.pitch_torque =
+            PITCH_GRAVITY_RATIO * cosf(minigimbal.pitch.relative_angle_get * 0.0174533f);
+        DM_MIT_Ctrl_Motor(
+        CAN_1,
+        &minigimbal.motor_pitch,
+        DM_MINI_PITCH_CAN_ID,
+        0.0f,
+        minigimbal.pitch.target_speed,
+        0.0f,
+        DM_KD_AUTO,
+        minigimbal.pitch_torque);
     } else {
-        minigimbal.pitch_dm_kd = DM_KD;
+        DM_MIT_Ctrl_Motor(
+            CAN_1,
+            &minigimbal.motor_pitch,
+            DM_MINI_PITCH_CAN_ID,
+            0.0f,
+            minigimbal.pitch.target_speed,
+            0.0f,
+            DM_KD,
+            0);
     }
-    minigimbal.pitch_torque =
-        minigimbal.pitch_gravity_ff * cosf(minigimbal.pitch.relative_angle_get * 0.0174533f);
-    DM_MIT_Ctrl_Motor(
-    CAN_1,
-    &minigimbal.motor_pitch,
-    DM_MINI_PITCH_CAN_ID,
-    0.0f,
-    minigimbal.pitch.target_speed,
-    0.0f,
-    DM_KD_AUTO,
-    minigimbal.pitch_torque);
 
     /* 降低发送频率 */
     static uint8_t fire_can_tx_phase = 0;
@@ -757,15 +764,15 @@ static void mini_gimbal_control_loop_calculate(int mode)
 
         /* 自动模式下的 Pitch 角度环 */
         first_order_filter_cali(&minigimbal_filter.auto_pitch_angle_set, minigimbal.pitch.absolute_angle_set);
-        // minigimbal.pitch.target_speed = pid_calc_balance(
-        //     &minigimbal.pitch.angle_p,
-        //     minigimbal.pitch.absolute_angle_get,
-        //     minigimbal_filter.auto_pitch_angle_set.out,
-        //     minigimbal.raw_pitch_vel);
-        minigimbal.pitch.target_speed = pid_calc(
+        minigimbal.pitch.target_speed = pid_calc_balance(
             &minigimbal.pitch.angle_p,
             minigimbal.pitch.absolute_angle_get,
-            minigimbal_filter.auto_pitch_angle_set.out);
+            minigimbal_filter.auto_pitch_angle_set.out,
+            minigimbal.raw_pitch_vel);
+    //     minigimbal.pitch.target_speed = pid_calc(
+    //         &minigimbal.pitch.angle_p,
+    //         minigimbal.pitch.absolute_angle_get,
+    //         minigimbal_filter.auto_pitch_angle_set.out);
     }
 }
 
