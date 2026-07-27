@@ -708,13 +708,6 @@ static void mini_gimbal_control_loop_calculate(int mode)
         if (minigimbal.mode == MINI_GIMBAL_RC) Launcher_Relax_Handle();
 
         /* Yaw 角度环与速度环 */
-        // minigimbal.yaw.speed_set = -pid_loop_calc_balance(
-        //     &minigimbal.yaw.angle_p,
-        //     minigimbal.yaw.relative_angle_get,
-        //     minigimbal.yaw.relative_angle_set,
-        //     minigimbal.raw_yaw_vel,
-        //     180,
-        //     -180);
         minigimbal.yaw.speed_set = -pid_loop_calc(
             &minigimbal.yaw.angle_p,
             minigimbal.yaw.relative_angle_get,
@@ -737,13 +730,6 @@ static void mini_gimbal_control_loop_calculate(int mode)
     else if (mode == MINI_ONLY_YAW)
     {
         /* Yaw 角度环与速度环 */
-        // minigimbal.yaw.speed_set = -0.5 * pid_loop_calc_balance(
-        //     &minigimbal.yaw.angle_p,
-        //     minigimbal.yaw.relative_angle_get,
-        //     0,
-        //     minigimbal.raw_yaw_vel,
-        //     180,
-        //     -180);
         minigimbal.yaw.speed_set = -pid_loop_calc(
             &minigimbal.yaw.angle_p,
             minigimbal.yaw.relative_angle_get,
@@ -763,13 +749,6 @@ static void mini_gimbal_control_loop_calculate(int mode)
         /* 自动模式下的 Yaw 双环控制与电流前馈 */
         // 角度环
         first_order_filter_cali(&minigimbal_filter.auto_yaw_angle_set, minigimbal.yaw.absolute_angle_set);
-        // minigimbal.yaw.speed_set = pid_loop_calc_balance(
-        //     &minigimbal.yaw.angle_p,
-        //     minigimbal.yaw.absolute_angle_get,
-        //     minigimbal_filter.auto_yaw_angle_set.out,
-        //     minigimbal.raw_yaw_vel,
-        //     180,
-        //     -180);
         minigimbal.yaw.speed_set = pid_loop_calc(
             &minigimbal.yaw.angle_p,
             minigimbal.yaw.absolute_angle_get,
