@@ -821,7 +821,7 @@ static void mini_gimbal_control_loop_calculate(int mode)
         first_order_filter_cali(&minigimbal_filter.yaw_speed_set, minigimbal.yaw.speed_set);
         minigimbal.yaw.give_current = (int16_t)pid_calc(
             &minigimbal.yaw.speed_p,
-            minigimbal_filter.yaw_speed_get.out,
+            minigimbal.raw_yaw_vel * MOTOR_RAD_TO_ANGLE,
             minigimbal_filter.yaw_speed_set.out);
         /* Pitch 角度环 */
         minigimbal.pitch.target_speed = pid_calc(
@@ -850,7 +850,7 @@ static void mini_gimbal_control_loop_calculate(int mode)
         first_order_filter_cali(&minigimbal_filter.yaw_speed_set, minigimbal.yaw.speed_set);
         minigimbal.yaw.give_current = (int16_t)pid_calc(
             &minigimbal.yaw.speed_p,
-            minigimbal_filter.yaw_speed_get.out,
+            minigimbal.raw_yaw_vel * MOTOR_RAD_TO_ANGLE,
             minigimbal_filter.yaw_speed_set.out);
     }
     /* 自动瞄准模式 */
@@ -875,7 +875,7 @@ static void mini_gimbal_control_loop_calculate(int mode)
         first_order_filter_cali(&minigimbal_filter.yaw_speed_get, minigimbal.yaw.motor_info.speed_rpm);
         minigimbal.yaw.give_current = (int16_t)pid_calc(
             &minigimbal.yaw.speed_p,
-            minigimbal.yaw.motor_info.speed_rpm,
+            minigimbal.raw_yaw_vel * MOTOR_RAD_TO_ANGLE,
             minigimbal.yaw.speed_set);
 
         /* 自动模式下的 Pitch 角度环 */
