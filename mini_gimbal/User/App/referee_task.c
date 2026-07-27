@@ -1,12 +1,12 @@
-#include "Referee_Task.h"
+#include "referee_task.h"
 #include "string.h"
-#include "CRC8_CRC16.h"
+#include "crc8_crc16.h"
 #include "bsp_usart.h"
 #include "cmsis_os.h"
 #include <stdlib.h>
 #include "detect.h"
 #include "packet.h"
-#include "Protocol_Sentry.h"
+#include "protocol_sentry.h"
 #include "can_common.h"
 
 extern UART_HandleTypeDef huart6;
