@@ -360,7 +360,6 @@ static void mini_gimbal_state_init(void)
     first_order_filter_init(&minigimbal_filter.auto_pitch_angle_set, 0.01f, 0.12f);
 
     /* 初始化 HJ_MPC 状态与回中状态 */
-    mini_gimbal_mpc_reset();
     minigimbal.mini_yaw_is_back = 0;
     minigimbal.mini_pitch_is_back = 0;
     minigimbal.last_mode = MINI_GIMBAL_RELAX;
@@ -750,17 +749,21 @@ static void mini_gimbal_control_loop_calculate(int mode)
         /* 自动模式下的 Yaw 双环控制与电流前馈 */
         // 角度环
         first_order_filter_cali(&minigimbal_filter.auto_yaw_angle_set, minigimbal.yaw.absolute_angle_set);
-        minigimbal.yaw.speed_set = pid_loop_calc(
+        minigimbal.yaw.speed_set = gimbal_ctrl.yaw_vel + pid_loop_calc(
             &minigimbal.yaw.angle_p,
             minigimbal.yaw.absolute_angle_get,
             minigimbal_filter.auto_yaw_angle_set.out,
             180,
             -180);
+        minigimbal.yaw_mpc.ff_current = -(gimbal_ctrl.yaw_acc * MPC_YAW_JE + gimbal_ctrl.yaw_vel * MPC_YAW_BE);
         first_order_filter_cali(&minigimbal_filter.yaw_speed_get, minigimbal.yaw.motor_info.speed_rpm);
-        minigimbal.yaw.give_current = (int16_t)pid_calc(
+        minigimbal.yaw_mpc.pid_current = (int16_t)pid_calc(
             &minigimbal.yaw.speed_p,
             minigimbal.raw_yaw_vel * MOTOR_RAD_TO_ANGLE,
             minigimbal.yaw.speed_set);
+        minigimbal.yaw_mpc.final_current = ((minigimbal.yaw_mpc.ff_current * minigimbal.yaw_mpc.ffp) +
+                                           (minigimbal.yaw_mpc.pid_current * 1.0f));
+        minigimbal.yaw.give_current = (int16_t)minigimbal.yaw_mpc.final_current;
 
         /* 自动模式下的 Pitch 角度环 */
         first_order_filter_cali(&minigimbal_filter.auto_pitch_angle_set, minigimbal.pitch.absolute_angle_set);
@@ -839,7 +842,7 @@ static void mini_gimbal_device_offline_handle(void)
         gimbal_ctrl.target_lock = 0;
         gimbal_ctrl.yaw_vel = 0.0f;
         gimbal_ctrl.yaw_acc = 0.0f;
-        mini_gimbal_mpc_reset();
+        // mini_gimbal_mpc_reset();
     }
 
     /* 外置 IMU 离线时停止 HJ_MPC 前馈并等待姿态重新就绪 */
@@ -847,7 +850,7 @@ static void mini_gimbal_device_offline_handle(void)
     {
         gimbal_ctrl.yaw_vel = 0.0f;
         gimbal_ctrl.yaw_acc = 0.0f;
-        mini_gimbal_mpc_reset();
+        // mini_gimbal_mpc_reset();
     }
 
     /* 自动底盘离线时清空自动速度目标 */
