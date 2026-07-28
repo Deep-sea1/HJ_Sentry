@@ -150,9 +150,9 @@ typedef struct
     uint8_t game_state;       //比赛阶段信息
     uint16_t stage_remain_time;
     uint32_t event_data;
-    uint16_t our_outpost_hp;
-    uint16_t enemy_outpost_hp;
-    uint16_t remain_bullet; // 剩余发弹量
+    uint16_t our_outpost_hp;  // 我方前哨站血量
+    uint16_t enemy_outpost_hp;// 敌方前哨站血量
+    uint16_t remain_bullet;   // 剩余发弹量
     uint16_t our_sentry_hp;
     uint16_t our_base_hp;
     float target_position_x;

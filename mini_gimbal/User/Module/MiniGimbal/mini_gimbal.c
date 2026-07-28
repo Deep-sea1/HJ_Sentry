@@ -759,7 +759,7 @@ static void mini_gimbal_control_loop_calculate(int mode)
             &minigimbal.yaw.speed_p,
             minigimbal.raw_yaw_vel * MOTOR_RAD_TO_ANGLE,
             minigimbal.yaw.speed_set);
-        minigimbal.yaw_mpc.final_current = ((minigimbal.yaw_mpc.ff_current * 0.01f) +
+        minigimbal.yaw_mpc.final_current = ((minigimbal.yaw_mpc.ff_current * 0.008f)+
                                            (minigimbal.yaw_mpc.pid_current * 1.0f));
         minigimbal.yaw.give_current = (int16_t)minigimbal.yaw_mpc.final_current;
 
