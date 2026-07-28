@@ -162,7 +162,11 @@ typedef struct
     uint8_t sentry_is_out_of_combat;// 哨兵是否脱战
     uint8_t sentry_posture; // 哨兵当前姿态
     uint8_t sentry_can_activate_rune;// 哨兵是否可以激活符文
+    uint8_t sentry_is_enhanced_posture;
 }receive_competition_info;
+
+_Static_assert(sizeof(receive_competition_info) == 32U,
+               "competition info payload size mismatch");
 
 typedef struct
 {

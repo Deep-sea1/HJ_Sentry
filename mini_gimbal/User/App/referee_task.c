@@ -489,12 +489,14 @@ void update_competition_info()//send to nuc
     competition.enemy_base_hp = Referee.GameRobotHP.enemy_base_HP;
     competition.target_position_x=Referee.map_command.target_position_x;
     competition.target_position_y=Referee.map_command.target_position_y;
-    if (competition.target_position_x != 0 || competition.target_position_y != 0) {
-        competition.target_exist = 1;
-    }
+    competition.target_exist =
+        (uint8_t)((competition.target_position_x != 0.0f) ||
+                  (competition.target_position_y != 0.0f));
     competition.sentry_is_out_of_combat = Referee.SentryMoveInfo.info2.is_out_of_combat;// 哨兵是否脱战
     competition.sentry_posture = Referee.SentryMoveInfo.info2.posture;// 哨兵当前姿态
     competition.sentry_can_activate_rune = Referee.SentryMoveInfo.info2.can_activate_rune;// 哨兵是否可以激活符文
+    competition.sentry_is_enhanced_posture =
+        Referee.SentryMoveInfo.info2.is_enhanced_posture;
 }
 
 void Referee_Task(void const*argument){
@@ -507,6 +509,6 @@ void Referee_Task(void const*argument){
         // 发送哨兵相关数据到裁判系统
         sentry_send_cmd_data();
         // 0x0301 机器人交互链路对姿态切换更适合持续以 10Hz 重发，避免 1Hz 指令过稀导致裁判系统侧状态长时间不更新
-        vTaskDelay(200);
+        vTaskDelay(100);
     }
 }

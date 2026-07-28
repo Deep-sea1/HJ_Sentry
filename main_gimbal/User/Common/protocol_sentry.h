@@ -157,7 +157,11 @@ typedef struct
     uint8_t sentry_is_out_of_combat;
     uint8_t sentry_posture;
     uint8_t sentry_can_activate_rune;
+    uint8_t sentry_is_enhanced_posture;
 } receive_competition_info;
+
+_Static_assert(sizeof(receive_competition_info) == 32U,
+               "competition info payload size mismatch");
 
 #pragma pack(pop)
 
